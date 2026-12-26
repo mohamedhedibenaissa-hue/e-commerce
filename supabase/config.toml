@@ -1,0 +1,7 @@
+project_id = "allant"
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.request-withdrawal]
+verify_jwt = false
