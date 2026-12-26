@@ -4,8 +4,8 @@ import { createOrder } from '../supabase/functions/create-order/handler.ts';
 import { requestWithdrawal } from '../supabase/functions/request-withdrawal/handler.ts';
 
 const realFetch = globalThis.fetch;
-const vars = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'ey.x', RESEND_API_KEY: 'r', EMAIL_FROM: 'Allant <a@example.com>', SITE_URL: 'https://site.example/' };
-const saved = { number: 'AL-1', created: true, lang: 'fr', email: 'c@example.com', name: '<img src=x>', phone: '06', address: 'rue', zip: '75001', city: 'Paris', note: '',
+const vars = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'ey.x', RESEND_API_KEY: 'r', EMAIL_FROM: 'Twotwo <a@example.com>', SITE_URL: 'https://site.example/' };
+const saved = { number: 'TT-1', created: true, lang: 'fr', email: 'c@example.com', name: '<img src=x>', phone: '06', address: 'rue', zip: '75001', city: 'Paris', note: '',
   shipping_cents: 500, total_cents: 4500, items: [{ name: 'Polo', size: 'M', qty: 1, price_cents: 4000, delivery: 'express' }] };
 let calls, replies;
 beforeEach(() => {
@@ -28,7 +28,7 @@ const send = async (body, env = vars) => {
 const mails = () => calls.filter(c => c.url.includes('resend')).map(c => JSON.parse(c.body));
 
 test('une commande valide envoie un e-mail au client et un à la boutique', async () => {
-  assert.deepEqual(await send(valid), [200, { number: 'AL-1', total_cents: 4500 }]);
+  assert.deepEqual(await send(valid), [200, { number: 'TT-1', total_cents: 4500 }]);
   assert.deepEqual(mails().map(m => m.to).sort(), ['c@example.com', 'shop@example.com']);
   assert.ok(mails().every(m => !m.html.includes('<img')));
   assert.ok(mails().some(m => m.html.includes('https://site.example/retractation')));
@@ -60,8 +60,8 @@ test('l’anti-robot est exigé quand il est configuré', async () => {
 });
 
 test('la rétractation envoie un accusé de réception', async () => {
-  replies.request_withdrawal = [200, { created: true, number: 'AL-1', email: 'c@example.com', lang: 'fr', name: 'C', message: '', at: '2026-12-27T10:00:00Z' }];
-  const r = await requestWithdrawal(new Request('http://f', { method: 'POST', body: JSON.stringify({ name: 'C', email: 'c@example.com', number: 'AL-1' }) }), k => vars[k]);
+  replies.request_withdrawal = [200, { created: true, number: 'TT-1', email: 'c@example.com', lang: 'fr', name: 'C', message: '', at: '2026-12-27T10:00:00Z' }];
+  const r = await requestWithdrawal(new Request('http://f', { method: 'POST', body: JSON.stringify({ name: 'C', email: 'c@example.com', number: 'TT-1' }) }), k => vars[k]);
   assert.equal((await r.json()).mailed, true);
   assert.equal(mails().length, 2);
 });

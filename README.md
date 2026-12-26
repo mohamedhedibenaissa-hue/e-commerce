@@ -1,4 +1,4 @@
-# Allant
+# Twotwo
 
 Boutique de vêtements, sneakers et accessoires, en français et en anglais. Site statique (Vite) sur Cloudflare Pages ; base de données, connexion, photos et Edge Functions sur Supabase.
 
@@ -34,7 +34,7 @@ Dans le dépôt : Settings > Secrets and variables > Actions.
 | Variables | `CLOUDFLARE_ACCOUNT_ID` | Account ID | requis |
 | Variables | `SITE_URL` | adresse du site, pour les liens des e-mails | dès que l'adresse est connue |
 | Secrets | `RESEND_API_KEY` | clé [Resend](https://resend.com) | pour les e-mails |
-| Variables | `EMAIL_FROM` | `Allant <commandes@ton-domaine.fr>` | pour les e-mails |
+| Variables | `EMAIL_FROM` | `Twotwo <commandes@ton-domaine.fr>` | pour les e-mails |
 | Secrets | `TURNSTILE_SECRET_KEY` | Cloudflare > Turnstile | anti-robot |
 | Variables | `TURNSTILE_SITE_KEY` | Cloudflare > Turnstile | anti-robot |
 
@@ -57,6 +57,8 @@ Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouve
 - **Livraison rapide** : stock suivi par taille, réservé à la commande, rendu si elle est annulée.
 - **Sur commande** : pas de limite de stock, délai propre à chaque produit.
 - Statuts : Nouvelle, Payée, Préparée, Expédiée, Livrée. On avance ou on recule d'une étape. L'annulation est possible avant l'expédition.
+- Après la commande, WhatsApp s'ouvre avec le numéro de commande, si un numéro WhatsApp est rempli dans `/admin` > Réglages.
+- Les articles ne sont ni repris ni échangés, hors rétractation légale de 14 jours et garanties légales.
 - Prix, frais et stock sont recalculés par la base : le navigateur ne décide de rien.
 
 ## Tests
@@ -65,4 +67,4 @@ Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouve
 
 Ils appliquent les vraies migrations sur un Postgres embarqué et vérifient droits d'accès, stock, statuts et Edge Functions. Pour modifier la base, ajoute un nouveau fichier dans `supabase/migrations` sans toucher aux anciens.
 
-Police : Red Hat Display, licence SIL OFL (`public/font-LICENSE.txt`).
+Police : Mona Sans, licence SIL OFL (`public/font-LICENSE.txt`).

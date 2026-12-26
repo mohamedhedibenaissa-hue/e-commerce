@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { auth: { storageKey: 'allant-admin' } });
+const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { auth: { storageKey: 'twotwo-admin' } });
 const fail = (code, detail) => Object.assign(new Error(code), { code, detail });
 const ok = ({ data, error }) => { if (error) throw fail(error.message, error.details); return data; };
 
@@ -51,6 +51,11 @@ export async function orders(status, page) {
   const { data, error, count } = await q;
   if (error) throw fail(error.message);
   return { rows: data, total: count };
+}
+export async function countOrders(status) {
+  const { count, error } = await db.from('orders').select('id', { count: 'exact', head: true }).eq('status', status);
+  if (error) throw fail(error.message);
+  return count;
 }
 export const order = async id => ok(await db.from('orders').select('*, order_items(*), order_events(*), withdrawals(*)').eq('id', id).single());
 export const setStatus = async (id, status) => ok(await db.rpc('set_order_status', { p_order: id, p_status: status }));
