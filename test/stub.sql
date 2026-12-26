@@ -9,5 +9,4 @@ create table storage.objects (id bigint generated always as identity primary key
 alter table storage.objects enable row level security;
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
 grant select, insert, delete on storage.objects to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+-- Les nouveaux projets Supabase n'ouvrent plus les tables d'eux-mêmes : la migration doit donner chaque droit.

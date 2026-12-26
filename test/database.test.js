@@ -44,6 +44,10 @@ test('un visiteur ne voit que les produits publiés, et aucune commande', async 
   for (const t of ['orders', 'order_items', 'withdrawals', 'admins']) await assert.rejects(as('anon', null, `select * from ${t}`), /permission denied/);
 });
 
+test('les Edge Functions peuvent lire les réglages, pour les e-mails', async () => {
+  assert.equal((await as('service_role', null, 'select contact_email from settings')).length, 1);
+});
+
 test('un compte non administrateur n’a aucun droit', async () => {
   const id = await save(product());
   const o = await place(order((await variant(id)).id));
