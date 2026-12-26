@@ -57,6 +57,8 @@ Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouve
 - **Livraison rapide** : stock suivi par taille, réservé à la commande, rendu si elle est annulée.
 - **Sur commande** : pas de limite de stock, délai propre à chaque produit.
 - Statuts : Nouvelle, Payée, Préparée, Expédiée, Livrée. On avance ou on recule d'une étape. L'annulation est possible avant l'expédition.
+- Après la commande, WhatsApp s'ouvre avec le numéro de commande, si un numéro WhatsApp est rempli dans `/admin` > Réglages.
+- Les articles ne sont ni repris ni échangés, hors rétractation légale de 14 jours et garanties légales.
 - Prix, frais et stock sont recalculés par la base : le navigateur ne décide de rien.
 
 ## Tests

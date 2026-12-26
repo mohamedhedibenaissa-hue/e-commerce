@@ -16,7 +16,7 @@ let list = rows.map(([name_fr, name_en, category_id, shape, price_cents, deliver
   variants: sizes.split(' ').map((size, n) => ({ id: (i + 1) * 10 + n, size, stock: (i + n * 2) % 5, position: n })),
 })).reverse();
 let conf = { id: 1, shop_open: true, shipping_cents: 590, free_shipping_from_cents: 12000, payment_fr: 'Exemple : virement bancaire sous 5 jours, avec le numéro de commande en référence.', payment_en: 'Example: bank transfer within 5 days, quoting your order number.',
-  contact_email: 'contact@exemple.fr', phone: '', legal_name: '', legal_form: '', address: '', siret: '', vat: '', director: '', mediator: '' };
+  contact_email: 'contact@exemple.fr', whatsapp: '33639980000', phone: '', legal_name: '', legal_form: '', address: '', siret: '', vat: '', director: '', mediator: '' };
 let asked = [];
 // Commandes d'exemple, une par étape, pour montrer l'admin.
 const ago = h => new Date(Date.now() - h * 3600e3).toISOString();

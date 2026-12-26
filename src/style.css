@@ -138,6 +138,7 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 .how { padding-block: clamp(3rem, 7vw, 6rem); }
 .how ol { counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-block: 2rem; }
 .how li { counter-increment: n; }
+.how .four-steps { grid-template-columns: repeat(4, 1fr); }
 .how li::before { content: counter(n); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-bottom: 1rem; border-radius: 50%; background: var(--beige); font-weight: 750; }
 .how li p { margin-top: .5rem; max-width: 40ch; }
 .how h3 { font-size: 1.25rem; }
@@ -157,6 +158,9 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 .cap h3 { overflow-wrap: anywhere; }
 .cap strong { text-align: right; }
 .has { color: var(--soft); text-align: right; word-spacing: .25em; }
+.buy + .final { margin-top: .7rem; }
+.cap .final { grid-column: 1 / -1; margin-top: .45rem; }
+.final { color: var(--soft); font-size: .85rem; line-height: 1.35; }
 .out .pic > * { opacity: .45; }
 
 /* Boutique */
@@ -390,7 +394,7 @@ footer nav a { padding-block: .4rem; }
   .cats a { gap: .8rem; }
   .cats span { display: none; }
   .cats .pic { margin-left: auto; }
-  .how ol { grid-template-columns: 1fr; gap: 1.6rem; }
+  .how ol, .how .four-steps { grid-template-columns: 1fr; gap: 1.6rem; }
   .how li { position: relative; padding-left: 3.8rem; min-height: 2.6rem; }
   .how li::before { position: absolute; left: 0; top: -.4rem; }
   /* Rangée à faire défiler du doigt : la vignette suivante dépasse pour l'indiquer. */

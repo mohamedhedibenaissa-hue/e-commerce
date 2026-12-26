@@ -1,6 +1,6 @@
 import { html } from '../html.js';
 import { i18n, t, tr, link, euros, problem, count } from '../i18n.js';
-import { api, catalogue, forget } from '../api/index.js';
+import { api, catalogue, forget, DEMO } from '../api/index.js';
 import { cart } from '../cart.js';
 import { picture, delay } from './shop.js';
 
@@ -57,7 +57,7 @@ ${field('name', html`autocomplete="name" maxlength="120" required`)}
 ${field('address', html`autocomplete="address-line1" maxlength="200" required`)}${field('address2', html`autocomplete="address-line2" maxlength="200"`)}
 <div class="two">${field('zip', html`autocomplete="postal-code" inputmode="numeric" pattern="(?!9[78])[0-9]{5}" maxlength="5" title="${t('metro')}" required`)}${field('city', html`autocomplete="address-level2" maxlength="100" required`)}</div>
 <label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>
-<h2>${t('payTitle')}</h2><p>${t('payNote')}</p></div>
+<h2>${t('payTitle')}</h2><p>${t(data.settings.whatsapp ? 'waNote' : 'payNote')}</p></div>
 <aside id="recap"><h2>${t('recap')}</h2><div class="summary"></div>${trap}
 <label class="check"><input type="checkbox" aria-describedby="e-accept" required><span>${t('accept')} <a href="${link('/infos/cgv')}" target="_blank">${t('terms')}</a><small class="wrong" id="e-accept"></small></span></label>
 <p class="error" role="alert"></p><button class="btn wide">${t('order')}</button></aside></form>`,
@@ -92,11 +92,18 @@ ${field('address', html`autocomplete="address-line1" maxlength="200" required`)}
 export function thanks({ data: { settings } }) {
   let o; try { o = JSON.parse(sessionStorage.getItem('last-order')); } catch { /* rien */ }
   if (!o) return null;
-  return { title: t('number', { n: o.number }), tone: 'on_order', body: html`<div class="thanks"><div class="wrap"><h1>${t('thanks')}</h1><p class="ticket">${o.number}</p><p>${t('keep')}</p><button data-copy>${t('copy')}</button></div></div>
-<section class="wrap how"><ol><li><h3>${t('howPay')}</h3><p class="big">${t('amount', { p: euros(o.total_cents) })}</p><p class="text">${tr(settings, 'payment')}</p></li><li><h3>${t('after')}</h3><p>${t('afterText')}</p></li><li><h3>${t('how3')}</h3><p>${t('how3Text')}</p></li></ol><p><a class="btn" href="${link('/')}">${t('home')}</a></p></section>`,
-    mount: root => root.querySelector('[data-copy]').addEventListener('click', async e => {
-      try { await navigator.clipboard.writeText(o.number); e.target.textContent = t('copied'); } catch { getSelection().selectAllChildren(root.querySelector('.ticket')); }
-    }) };
+  const wa = settings.whatsapp && `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(t('waMessage', { n: o.number, p: euros(o.total_cents) }))}`;
+  return { title: t('number', { n: o.number }), tone: 'on_order', body: html`<div class="thanks"><div class="wrap"><h1>${t('thanks')}</h1><p class="ticket">${o.number}</p><p>${t('keep')}</p>${wa ? html`<a class="btn" href="${wa}">${t('waOpen')}</a>` : html`<button data-copy>${t('copy')}</button>`}</div></div>
+<section class="wrap how"><ol${wa && html` class="four-steps"`}>${wa && html`<li><h3>${t('waTitle')}</h3><p>${t('waText')}</p></li>`}<li><h3>${t('howPay')}</h3><p class="big">${t('amount', { p: euros(o.total_cents) })}</p><p class="text">${tr(settings, 'payment')}</p></li><li><h3>${t('after')}</h3><p>${t('afterText')}</p></li><li><h3>${t('how3')}</h3><p>${t('how3Text')}</p></li></ol><p><a href="${link('/')}">${t('home')}</a></p></section>`,
+    mount(root) {
+      // WhatsApp s'ouvre seul une fois par commande ; au retour, cette page garde le bouton et les instructions.
+      if (wa && !o.opened && !DEMO) {
+        try { sessionStorage.setItem('last-order', JSON.stringify({ ...o, opened: true })); location.assign(wa); } catch { /* stockage bloqué : le bouton suffit */ }
+      }
+      root.querySelector('[data-copy]')?.addEventListener('click', async e => {
+        try { await navigator.clipboard.writeText(o.number); e.target.textContent = t('copied'); } catch { getSelection().selectAllChildren(root.querySelector('.ticket')); }
+      });
+    } };
 }
 
 export const withdrawal = () => ({ title: t('withdrawTitle'), body: html`<div class="wrap page narrow"><h1>${t('withdrawTitle')}</h1><p>${t('withdrawText')}</p><form class="fields">

@@ -32,6 +32,8 @@ beforeEach(async () => {
 
 test('la boutique ne peut pas ouvrir sans les informations obligatoires', async () => {
   await assert.rejects(admin("update settings set siret = ''"), /ready_to_open/);
+  await admin("update settings set whatsapp = '33612345678'");
+  await assert.rejects(admin("update settings set whatsapp = '06 12'"), /whatsapp/);
 });
 
 test('un visiteur ne voit que les produits publiés, et aucune commande', async () => {

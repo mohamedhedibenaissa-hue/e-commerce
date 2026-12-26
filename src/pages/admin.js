@@ -22,6 +22,8 @@ const field = (label, name, value = '', attrs = '') => html`<label>${label}<inpu
 const area = (label, name, value = '', rows = 4) => html`<label>${label}<textarea name="${name}" rows="${rows}" maxlength="5000">${value}</textarea></label>`;
 const check = (label, name, on) => html`<label class="check"><input type="checkbox" name="${name}"${on ? html` checked` : ''}><span>${label}</span></label>`;
 const toCents = s => { const n = Number(String(s).replace(/\s|€/g, '').replace(',', '.')); return String(s).trim() && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null; };
+/** « 06 12 34 56 78 », « +33 6… » ou « 0033 6… » donnent 33612345678 ; null si le numéro est illisible. */
+const toWhatsapp = s => { const n = s.replace(/[\s.()-]/g, '').replace(/^(\+|00)/, '').replace(/^(33)?0(?=[1-9]\d{8}$)/, '33'); return n === '' || /^[1-9]\d{7,14}$/.test(n) ? n : null; };
 const toPrice = c => c == null ? '' : (c / 100).toFixed(2).replace('.', ',');
 const slugify = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'article';
 const pill = s => html`<span class="pill ${s}">${STATUS[s]}</span>`;
@@ -198,7 +200,7 @@ ${stockLine(p)}${!p.published && html`<span class="pill">Masqué</span>`}</a></l
 <form class="conf"><div class="cols"><div><section class="box"><h2>Vente</h2>${check('Boutique ouverte aux commandes', 'shop_open', s.shop_open)}
 <div class="two">${field('Frais de livraison en euros', 'shipping', toPrice(s.shipping_cents), html`inputmode="decimal"`)}${field('Livraison offerte dès (facultatif)', 'free', toPrice(s.free_shipping_from_cents), html`inputmode="decimal"`)}</div>
 ${area('Comment payer, en français', 'payment_fr', s.payment_fr)}${area('Comment payer, en anglais', 'payment_en', s.payment_en)}</section>
-<section class="box"><h2>Contact</h2>${field('E-mail, reçoit aussi les commandes', 'contact_email', s.contact_email, html`type="email"`)}${field('Téléphone', 'phone', s.phone)}</section></div>
+<section class="box"><h2>Contact</h2>${field('E-mail, reçoit aussi les commandes', 'contact_email', s.contact_email, html`type="email"`)}${field('Téléphone', 'phone', s.phone)}${field('Numéro WhatsApp des commandes', 'whatsapp', s.whatsapp && `+${s.whatsapp}`, html`type="tel" placeholder="06 12 34 56 78"`)}<p class="hint">Après la commande, le client arrive sur cette conversation avec son numéro de commande. Laisse vide pour ne pas utiliser WhatsApp.</p></section></div>
 <section class="box"><h2>Pages légales</h2><p class="hint">Ces informations sont publiques. Elles remplissent les mentions légales et les conditions de vente.</p>
 ${field('Nom ou raison sociale', 'legal_name', s.legal_name)}${field('Statut, par exemple micro-entrepreneur', 'legal_form', s.legal_form)}${field('Adresse', 'address', s.address)}
 ${field('SIRET', 'siret', s.siret)}${field('TVA : numéro ou mention d’exonération', 'vat', s.vat)}${field('Responsable de la publication', 'director', s.director)}${area('Médiateur de la consommation : nom, adresse, site', 'mediator', s.mediator, 3)}</section></div><div class="save"><span class="hint">Les changements sont visibles tout de suite sur le site.</span><button class="btn">Enregistrer</button></div></form>
@@ -206,6 +208,7 @@ ${field('SIRET', 'siret', s.siret)}${field('TVA : numéro ou mention d’exonér
     submit('.conf', async f => {
       const out = { shop_open: f.has('shop_open'), shipping_cents: toCents(f.get('shipping')), free_shipping_from_cents: toCents(f.get('free')) };
       for (const k of ['payment_fr', 'payment_en', 'contact_email', 'phone', 'legal_name', 'legal_form', 'address', 'siret', 'vat', 'director', 'mediator']) out[k] = f.get(k).trim();
+      out.whatsapp = toWhatsapp(f.get('whatsapp')) ?? stop('Le numéro WhatsApp est incorrect. Écris-le comme 06 12 34 56 78 ou +33 6 12 34 56 78.');
       const missing = Object.keys(LABELS).filter(k => out[k] === '' || out[k] === null);
       if (out.shop_open && missing.length) stop(`Pour ouvrir la boutique, il manque : ${missing.map(k => LABELS[k]).join(', ')}.`);
       await api.saveSettings(out); forget(); await reload('Réglages enregistrés.');

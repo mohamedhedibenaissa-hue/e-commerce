@@ -13,10 +13,10 @@ const inStock = p => p.variants.filter(v => p.delivery === 'on_order' || v.stock
 
 const card = p => html`<li><a class="card${available(p) ? '' : ' out'}" href="${link(`/article/${p.slug}`)}"><div class="pic">${picture(p)}</div>
 <div class="cap"><h3>${tr(p, 'name')}</h3><strong>${euros(p.price_cents)}</strong>
-<p class="when ${available(p) ? p.delivery : ''}">${available(p) ? delay(p) : t('soldOut')}</p><p class="has">${inStock(p).map(v => v.size).join(' ')}</p></div></a></li>`;
+<p class="when ${available(p) ? p.delivery : ''}">${available(p) ? delay(p) : t('soldOut')}</p><p class="has">${inStock(p).map(v => v.size).join(' ')}</p><p class="final">${t('returns')}</p></div></a></li>`;
 const grid = (items, cls = '') => html`<ul class="grid ${cls}">${items.map(card)}</ul>`;
 
-export function home({ data: { products, categories } }) {
+export function home({ data: { products, categories, settings } }) {
   const by = d => products.filter(p => p.delivery === d && available(p));
   const first = by('express').length || !by('on_order').length ? 'express' : 'on_order';
   // Les deux allures partagent l'écran : on bascule sans quitter la page.
@@ -26,7 +26,7 @@ ${!n && html`<p>${t('soon')}</p>`}</div>${n > 0 && grid(by(d).slice(0, 4), 'four
 ${mode('express', 'expressTitle', 'expressText')}${mode('on_order', 'orderTitle', 'orderText')}</section>
 <nav class="cats" aria-label="${t('categories')}">${categories.map((c, i) => html`<a href="${link('/boutique')}?categorie=${c.slug}"><h2>${tr(c, 'name')}</h2><span>${count(products.filter(p => p.category_id === c.id).length)}</span>
 <div class="pic">${picture(products.find(p => p.category_id === c.id) || { images: [], id: i, category: c.slug })}</div></a>`)}</nav>
-<section class="wrap how"><h2>${t('how')}</h2><ol>${['how1', 'how2', 'how3'].map(k => html`<li><h3>${t(k)}</h3><p>${t(`${k}Text`)}</p></li>`)}</ol><p><a href="${link('/infos/livraison')}">${t('returns')}</a></p></section>`,
+<section class="wrap how"><h2>${t('how')}</h2><ol>${['how1', 'how2', 'how3'].map(k => html`<li><h3>${t(k)}</h3><p>${t(k === 'how2' && settings.whatsapp ? 'waHow' : `${k}Text`)}</p></li>`)}</ol><p><a href="${link('/infos/livraison')}">${t('returns')}</a></p></section>`,
     mount: root => root.querySelector('.switch').addEventListener('change', e => {
       document.body.dataset.tone = e.target.value;
       for (const m of root.querySelectorAll('[data-mode]')) m.hidden = m.dataset.mode !== e.target.value;
@@ -89,7 +89,7 @@ ${p.images.length > 1 && html`<p class="place" aria-hidden="true">1 / ${p.images
 <div class="info"><p><a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>${p.brand && `, ${p.brand}`}</p><h1>${tr(p, 'name')}</h1>
 <p class="price">${euros(p.price_cents)} <small>${t('tax')}</small></p>
 <form><fieldset class="chips sizes"><legend>${t('size')}</legend>${p.variants.map(v => { const out = express && !v.stock; return html`<label><input type="radio" name="size" value="${v.id}" required${out ? html` disabled` : ''}${single ? html` checked` : ''}><span>${v.size}${out && html`<small>${t('soldOut')}</small>`}</span></label>`; })}</fieldset>
-<p class="stock" role="status"></p><div class="buy"><button class="btn wide"${open ? '' : html` disabled`}>${!open ? t('soldOut') : single ? t('addPrice', { p: euros(p.price_cents) }) : t('pickSize')}</button></div></form>
+<p class="stock" role="status"></p><div class="buy"><button class="btn wide"${open ? '' : html` disabled`}>${!open ? t('soldOut') : single ? t('addPrice', { p: euros(p.price_cents) }) : t('pickSize')}</button></div><p class="final">${t('returns')}</p></form>
 <div class="promise ${p.delivery}"><strong>${t(p.delivery)}, ${delay(p)}</strong><p>${t(express ? 'expressText' : 'orderText')}</p></div>
 ${tr(p, 'description') && html`<details open><summary>${t('description')}</summary><p class="text">${tr(p, 'description')}</p></details>`}
 <details><summary>${t('ship')}</summary>${fee}<p>${t('returnsText')} <a href="${link('/infos/livraison')}">${t('ship')}</a></p></details></div></article>
