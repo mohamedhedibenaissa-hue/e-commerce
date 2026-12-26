@@ -1,2 +1,2 @@
-{ "name": "Vero", "short_name": "Vero", "start_url": "/", "display": "standalone", "background_color": "#dcc7a6", "theme_color": "#ffffff",
+{ "name": "Twotwo", "short_name": "Twotwo", "start_url": "/", "display": "standalone", "background_color": "#dcc7a6", "theme_color": "#ffffff",
   "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

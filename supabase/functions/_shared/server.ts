@@ -79,7 +79,7 @@ export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => `&#$
 export const euros = (cents: number, lang: string) =>
   new Intl.NumberFormat(lang === 'en' ? 'en-IE' : 'fr-FR', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 export const layout = (title: string, body: string) => `<div style="background:#f6f1e8;padding:24px;font-family:Arial,sans-serif;color:#000000;line-height:1.5">
-<div style="max-width:560px;margin:auto;background:#fff;padding:32px"><p style="font-size:22px;font-weight:bold;margin:0 0 24px">Vero</p>
+<div style="max-width:560px;margin:auto;background:#fff;padding:32px"><p style="font-size:22px;font-weight:bold;margin:0 0 24px">Twotwo</p>
 <h1 style="font-size:22px;margin:0 0 16px">${title}</h1>${body}</div></div>`;
 
 /** Un e-mail qui échoue ne doit jamais faire échouer une commande déjà enregistrée. */

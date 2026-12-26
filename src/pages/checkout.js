@@ -101,7 +101,7 @@ export function thanks({ data: { settings } }) {
 
 export const withdrawal = () => ({ title: t('withdrawTitle'), body: html`<div class="wrap page narrow"><h1>${t('withdrawTitle')}</h1><p>${t('withdrawText')}</p><form class="fields">
 ${field('name', html`autocomplete="name" maxlength="120" required`)}${field('email', html`type="email" autocomplete="email" maxlength="200" required`)}
-<label>${t('orderNumber')}<input name="number" placeholder="VE-1A2B3C4D" maxlength="20" required></label><label>${t('which')}<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+<label>${t('orderNumber')}<input name="number" placeholder="TT-1A2B3C4D" maxlength="20" required></label><label>${t('which')}<textarea name="message" rows="3" maxlength="1000"></textarea></label>
 ${trap}<p class="error" role="alert"></p><button class="btn">${t('confirmWithdraw')}</button></form></div>`,
   mount: root => { const f = wire(root, async values => {
     const r = await api.withdraw(values);

@@ -1,4 +1,4 @@
-/* Vero. Deux allures : noir et lettres larges pour la livraison rapide, beige et lettres étroites pour le sur commande.
+/* Twotwo. Deux allures : noir et lettres larges pour la livraison rapide, beige et lettres étroites pour le sur commande.
    Règle de forme : les images et les bandeaux sont droits et se touchent, tout ce qui se clique est rond. */
 @font-face { font-family: "Mona Sans"; src: url(/font.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
 :root {
@@ -90,14 +90,17 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 .when.express::before { background: var(--noir); border-color: var(--noir); }
 .when.on_order::before { background: var(--beige); border-color: #a58a5f; }
 
-/* Logo : le mot s'étire */
-.logo { display: inline-flex; font-size: 1.75rem; line-height: 1; font-weight: 800; font-stretch: 118%; letter-spacing: -.045em; transition: font-stretch .5s var(--ease); }
+/* Logo : Two large, two étroit. Au survol et à l'ouverture, les deux moitiés échangent leur allure. */
+.logo { display: inline-flex; font-size: 1.75rem; line-height: 1; font-weight: 800; letter-spacing: -.045em; }
+.logo b, .logo i { font-weight: inherit; font-style: normal; transition: font-stretch .5s var(--ease); }
+.logo b { font-stretch: 125%; }
+.logo i { font-stretch: 75%; letter-spacing: -.02em; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .3rem clamp(1.2rem, 3vw, 2.6rem); min-height: var(--top); padding: .5rem var(--gut); background: var(--tone); color: var(--on); transition: background .45s, color .45s; view-transition-name: top; }
 .top a { padding-block: .6rem; text-decoration: none; }
 .top nav { flex: 1; display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 2.2vw, 2rem); font-weight: 600; }
 .top nav a { background: linear-gradient(currentColor, currentColor) 0 calc(100% - .45rem) / 0 2px no-repeat; transition: background-size .3s var(--ease); }
 .top nav [aria-current] { background-size: 100% 2px; }
-@media (hover: hover) { .top nav a:hover { background-size: 100% 2px; } .brand:hover .logo { font-stretch: 75%; } .top button:hover:not(:disabled) { background: var(--on); color: var(--tone); } }
+@media (hover: hover) { .top nav a:hover { background-size: 100% 2px; } .brand:hover .logo b { font-stretch: 75%; } .brand:hover .logo i { font-stretch: 125%; } .top button:hover:not(:disabled) { background: var(--on); color: var(--tone); } }
 .tools { display: flex; align-items: center; gap: 1.2rem; font-weight: 600; }
 .tools .short { display: none; }
 .cart-btn b { margin-left: .3rem; }
@@ -154,6 +157,7 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 @media (hover: hover) { a:hover > .pic > * { transform: scale(1.045); } }
 .cap { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .85rem 1rem 1.4rem; }
 .cap h3 { overflow-wrap: anywhere; }
+.cap strong { text-align: right; }
 .has { color: var(--soft); text-align: right; word-spacing: .25em; }
 .out .pic > * { opacity: .45; }
 
@@ -251,7 +255,7 @@ footer nav { display: grid; justify-items: start; }
 footer nav a { padding-block: .4rem; }
 .withdraw { font-weight: 700; }
 .sign { display: block; color: var(--noir); text-decoration: none; }
-.sign .logo { display: flex; justify-content: center; font-size: 33cqi; font-stretch: 125%; line-height: .8; letter-spacing: -.045em; margin-bottom: -.03em; }
+.sign .logo { display: flex; justify-content: center; font-size: 27cqi; line-height: .8; letter-spacing: -.045em; margin-bottom: -.03em; }
 
 /* Admin */
 [data-page=admin] { background: var(--ecru); }
@@ -337,12 +341,14 @@ footer nav a { padding-block: .4rem; }
 .ask-box .actions { margin-top: 1.4rem; }
 .ask-box .btn { min-height: 3rem; padding-block: .7rem; }
 
-/* Mouvement : le mot Vero s'étire, puis le rideau se lève sur le titre qui prend son allure. */
+/* Mouvement : les deux moitiés du logo échangent leur allure, puis le rideau se lève sur le titre qui prend son allure. */
 .curtain { display: none; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .intro .curtain { display: grid; place-content: center; position: fixed; inset: 0; z-index: 10; background: var(--beige); color: var(--noir); pointer-events: none; animation: lift .7s .95s var(--ease) both; }
-  .curtain .logo { font-size: 27vw; letter-spacing: -.06em; animation: stretch .95s var(--ease) both; }
+  .curtain .logo { font-size: 21vw; }
+  .curtain .logo b { animation: stretch .95s var(--ease) both; }
+  .curtain .logo i { animation: tighten .95s var(--ease) both; }
   @keyframes stretch { from { font-stretch: 75%; } to { font-stretch: 125%; } }
   @keyframes tighten { from { font-stretch: 125%; } to { font-stretch: 75%; } }
   @keyframes lift { to { translate: 0 -100%; } }
@@ -379,7 +385,8 @@ footer nav a { padding-block: .4rem; }
   .four .pic { flex: none; aspect-ratio: 1; }
   .grid { grid-template-columns: 1fr 1fr; }
   .cap { grid-template-columns: minmax(0, 1fr); padding: .7rem .85rem 1.2rem; }
-  .cap .has { text-align: left; font-size: .9rem; }
+  .cap .has, .cap strong { text-align: left; }
+  .cap .has { font-size: .9rem; }
   .cats a { gap: .8rem; }
   .cats span { display: none; }
   .cats .pic { margin-left: auto; }

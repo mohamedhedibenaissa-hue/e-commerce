@@ -1,6 +1,6 @@
-# Direction visuelle de Vero
+# Direction visuelle de Twotwo
 
-**Idée.** Vero vend à deux allures, et tout l'écran le dit. La livraison rapide est en noir, avec des lettres larges. Le sur commande est en beige, avec des lettres étroites. Le même code suit le client de l'accueil au panier, et l'admin dans ses listes.
+**Idée.** Twotwo vend à deux allures, et tout l'écran le dit. La livraison rapide est en noir, avec des lettres larges. Le sur commande est en beige, avec des lettres étroites. Le même code suit le client de l'accueil au panier, et l'admin dans ses listes.
 
 | Couleur | Valeur | Rôle |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 **Lettres.** Une seule police, Mona Sans, dont la largeur varie de 75 à 125 %. La largeur porte le sens : large pour rapide, étroit pour sur commande.
 
-**Logo.** Le mot Vero. Il s'étire à l'ouverture du site et au survol. Le V seul, en deux barres, sert d'icône et signe les dessins de produits.
+**Logo.** Le mot Twotwo : « Two » large, « two » étroit, comme les deux allures. Les deux moitiés échangent leur largeur à l'ouverture du site et au survol. « 22 », en blanc et beige, sert d'icône et signe les dessins de produits.
 
 **Formes.** Les images et les bandeaux sont droits et se touchent. Ce qui se clique est arrondi.
 

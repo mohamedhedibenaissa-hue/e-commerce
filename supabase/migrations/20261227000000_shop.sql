@@ -177,7 +177,7 @@ begin
 
   insert into public.orders (client_key, number, lang, name, email, phone, address, address2, zip, city, note,
     subtotal_cents, shipping_cents, total_cents)
-  values (v_key, 'VE-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)), v_lang,
+  values (v_key, 'TT-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)), v_lang,
     p->>'name', v_email, p->>'phone', p->>'address', coalesce(p->>'address2', ''), p->>'zip', p->>'city',
     coalesce(p->>'note', ''), 0, 0, 0)
   returning * into o;
