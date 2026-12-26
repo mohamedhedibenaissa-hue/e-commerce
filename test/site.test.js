@@ -11,7 +11,7 @@ const go = (path, o = {}) => fetch(base + path, { redirect: 'manual', ...o, head
 const post = (path, body, headers = {}) => go(path, { method: 'POST', body, headers: { origin: base, ...headers } });
 const productForm = (extra = {}) => {
   const f = new FormData();
-  for (const [k, x] of Object.entries({ name: 'Été <b>Test</b>', family: 'Floral', audience: 'Femme', published: '1', ...extra })) f.append(k, x);
+  for (const [k, x] of Object.entries({ name: 'Été <b>Test</b>', family: 'Sacs', audience: 'Femme', published: '1', ...extra })) f.append(k, x);
   return f;
 };
 
@@ -26,12 +26,22 @@ after(async () => { app.server.closeAllConnections(); await new Promise(r => app
 
 test('le catalogue est public et paginé', async () => {
   const one = await (await go('/collections/tous')).text();
-  const three = await (await go('/collections/tous?page=3')).text();
+  const last = await (await go('/collections/tous?page=2')).text();
   assert.equal(one.match(/class="card"/g).length, 12);
-  assert.equal(three.match(/class="card"/g).length, 4);
+  assert.equal(last.match(/class="card"/g).length, 12);
   assert.equal((await go('/collections/inconnue')).status, 404);
-  const search = await (await go('/collections/tous?q=cedrat')).text();
+  const search = await (await go('/collections/tous?q=detour')).text();
   assert.equal(search.match(/class="card"/g).length, 2);
+});
+
+test('l’accueil présente les trois catégories', async () => {
+  const home = await (await go('/')).text();
+  const cats = home.slice(home.indexOf('class="cats"'), home.indexOf('Derniers ajouts'));
+  assert.deepEqual([...cats.matchAll(/<h2>(.*?)<\/h2>/g)].map(m => m[1]), ['Vêtements', 'Sneakers', 'Accessoires']);
+  for (const slug of ['vetements', 'sneakers', 'accessoires']) {
+    const html = await (await go(`/collections/${slug}`)).text();
+    assert.equal(html.match(/class="card"/g).length, 8);
+  }
 });
 
 test('l’admin exige une connexion', async () => {

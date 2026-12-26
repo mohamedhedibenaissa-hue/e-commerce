@@ -1,5 +1,5 @@
 {
-  "name": "catalogue-parfums",
+  "name": "catalogue-mode",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.13" },

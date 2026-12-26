@@ -33,18 +33,17 @@ input:not([type=checkbox]), select, textarea { width: 100%; min-height: 2.75rem;
 .search input { border-radius: 6px 0 0 6px; min-width: 0; }
 .search button { border: 1px solid var(--ink); background: var(--ink); color: #fff; border-radius: 0 6px 6px 0; padding-inline: .9rem; }
 
-.hero { background: var(--lime); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
-.hero .wrap { width: auto; margin: 0; padding: 3.5rem 2rem 3.5rem max(1.25rem, (100vw - 1240px) / 2); }
-.hero h1 { font-size: clamp(2.3rem, 4.8vw, 4.3rem); margin-bottom: 1.8rem; }
-.shelf { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
-.shelf > * { width: 100%; height: 100%; aspect-ratio: 5/4; object-fit: cover; }
+.intro { padding-block: 2.2rem 1.6rem; }
+.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.cats a { display: flex; flex-direction: column; height: 100%; background: var(--ink); color: #fff; text-decoration: none; }
+.cover { height: clamp(16rem, 46vh, 28rem); background: var(--lilac); }
+.cover > * { width: 100%; height: 100%; object-fit: cover; }
+.label { padding: 1.3rem 1.5rem 1.6rem; }
+.label h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.cats a:hover h2 { text-decoration: underline; text-decoration-thickness: 3px; }
+.label span { display: block; margin-top: .5rem; color: var(--lime); }
 section.wrap, .product + section { margin-top: 4rem; }
 section > h2 { margin-bottom: 1.4rem; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
-.tiles a { display: flex; flex-direction: column; gap: .4rem; height: 100%; padding: 1.5rem; background: var(--lilac); border-radius: 10px; text-decoration: none; }
-.tiles a:hover { background: #e0d3e8; }
-.tiles h3 { font-size: 1.3rem; }
-.tiles span { margin-top: auto; padding-top: 1rem; color: var(--soft); }
 
 .head { padding-block: 3rem 1.8rem; }
 .head p { margin-top: .7rem; max-width: 60ch; color: var(--soft); }
@@ -109,10 +108,10 @@ fieldset { margin: 0; padding: .8rem 1rem; border: 1px solid var(--line); border
 
 @media (max-width: 860px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem .9rem; }
-  .hero, .product, footer .wrap { grid-template-columns: minmax(0, 1fr); }
-  .hero .wrap { padding: 2.5rem 1.25rem; }
-  .shelf { grid-template-columns: repeat(4, 1fr); }
-  .shelf > * { aspect-ratio: 4/5; }
+  .product, footer .wrap { grid-template-columns: minmax(0, 1fr); }
+  .cats { grid-template-columns: minmax(0, 1fr); }
+  .cats a { display: grid; grid-template-columns: 9rem 1fr; align-items: center; }
+  .cover { height: 100%; min-height: 10rem; }
   .top .wrap > nav { order: 3; flex-basis: 100%; }
   .top .search { width: 100%; order: 2; }
   .admin .wrap { justify-content: space-between; }

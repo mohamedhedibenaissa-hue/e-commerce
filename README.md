@@ -1,6 +1,6 @@
-# Catalogue de parfums
+# Catalogue mode
 
-Site vitrine : les visiteurs parcourent les produits sans compte et sans achat possible. Seul le propriétaire se connecte, sur `/admin`.
+Site vitrine : les visiteurs parcourent les vêtements, sneakers et accessoires sans compte et sans achat possible. Seul le propriétaire se connecte, sur `/admin`.
 
 ## Lancer
 

@@ -76,15 +76,17 @@ export function createApp({ dataDir, trustProxy = false }) {
       if (post) throw new HttpError(405, 'Méthode non autorisée.');
       if (path === '/') {
         const latest = store.list({ perPage: 8 }).items;
-        return page('', v.home({ s, collections: store.collections(), latest }));
+        const collections = store.collections();
+        const covers = collections.map(c => store.list({ collectionId: c.id, perPage: 1 }).items[0]);
+        return page('', v.home({ s, collections, covers, latest }));
       }
       let m;
       if ((m = path.match(/^\/collections\/([a-z0-9-]+)$/))) {
-        const c = store.collection(m[1]) || (m[1] === 'tous' && { name: 'Tous les parfums', description: 'L’ensemble du catalogue.' });
+        const c = store.collection(m[1]) || (m[1] === 'tous' && { name: 'Tous les produits', description: 'L’ensemble du catalogue.' });
         if (!c) return notFound();
         const params = { q: query('q').trim(), family: query('family'), audience: query('audience'), sort: query('sort') };
         const r = store.list({ ...params, collectionId: c.id, page: Number(query('page')) });
-        return page(c.name, v.collectionPage({ c, path, params, r }), { q: params.q });
+        return page(c.name, v.collectionPage({ c, path, params, r, families: store.families(c.id) }), { q: params.q });
       }
       if ((m = path.match(/^\/produits\/([a-z0-9-]+)$/))) {
         const p = store.product(m[1]);
@@ -154,7 +156,7 @@ export function createApp({ dataDir, trustProxy = false }) {
       const form = await readForm(req, MAX_UPLOAD);
       const pick = (key, list) => list.includes(form.get(key)) ? form.get(key) : list[0];
       const p = { id: existing?.id, name: text(form, 'name', 150), brand: text(form, 'brand', 100), description: text(form, 'description', 5000),
-        notes: text(form, 'notes'), family: pick('family', FAMILIES), audience: pick('audience', AUDIENCES), volume: text(form, 'volume', 60),
+        notes: text(form, 'notes'), family: pick('family', existing ? [existing.family, ...FAMILIES] : FAMILIES), audience: pick('audience', AUDIENCES), volume: text(form, 'volume', 60),
         price: text(form, 'price', 60), published: form.has('published'), collections: ids(form, 'collections') };
       const invalid = error => adminPage('Produit', v.adminProduct({ p: { ...p, images: existing?.images }, collections: store.collections(), chosen: p.collections }), { error }, 400);
       if (!p.name) return invalid('Le nom est obligatoire.');
