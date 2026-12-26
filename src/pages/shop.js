@@ -2,6 +2,7 @@ import { html } from '../html.js';
 import { t, tr, link, euros, count } from '../i18n.js';
 import { api } from '../api/index.js';
 import { cart } from '../cart.js';
+import { selecting } from '../selection.js';
 import { illustration } from '../illustration.js';
 
 const PER_PAGE = 24, WAYS = ['express', 'on_order'];
@@ -23,10 +24,10 @@ export function home({ data: { products, categories, settings } }) {
   const mode = (d, title, text) => { const n = by(d).length; return html`<div class="mode" data-mode="${d}"${d === first ? '' : html` hidden`}><div class="say"><h1>${t(title).split('|').map(l => html`<span>${l} </span>`)}</h1><p>${t(text)}</p>
 ${!n && html`<p>${t('soon')}</p>`}</div>${n > 0 && grid(by(d).slice(0, 4), 'four')}</div>`; };
   return { title: '', tone: first, body: html`<section class="allure"><fieldset class="switch"><legend>${t('pace')}</legend>${WAYS.map(d => html`<label><input type="radio" name="allure" value="${d}"${d === first ? html` checked` : ''}><span>${t(d)}</span></label>`)}</fieldset>
-${mode('express', 'expressTitle', 'expressText')}${mode('on_order', 'orderTitle', 'orderText')}</section>
+${mode('express', 'expressTitle', selecting(settings) ? 'inStock' : 'expressText')}${mode('on_order', 'orderTitle', 'orderText')}</section>
 <nav class="cats" aria-label="${t('categories')}">${categories.map((c, i) => html`<a href="${link('/boutique')}?categorie=${c.slug}"><h2>${tr(c, 'name')}</h2><span>${count(products.filter(p => p.category_id === c.id).length)}</span>
 <div class="pic">${picture(products.find(p => p.category_id === c.id) || { images: [], id: i, category: c.slug })}</div></a>`)}</nav>
-<section class="wrap how"><h2>${t('how')}</h2><ol>${['how1', 'how2', 'how3'].map(k => html`<li><h3>${t(k)}</h3><p>${t(k === 'how2' && settings.whatsapp ? 'waHow' : `${k}Text`)}</p></li>`)}</ol><p><a href="${link('/infos/livraison')}">${t('returns')}</a></p></section>`,
+<section class="wrap how"><h2>${t('how')}</h2><ol>${(selecting(settings) ? ['pick1', 'pick2', 'pick3'] : ['how1', 'how2', 'how3']).map(k => html`<li><h3>${t(k)}</h3><p>${t(k === 'how2' && settings.whatsapp ? 'waHow' : `${k}Text`)}</p></li>`)}</ol><p><a href="${link('/infos/livraison')}">${t('returns')}</a></p></section>`,
     mount: root => root.querySelector('.switch').addEventListener('change', e => {
       document.body.dataset.tone = e.target.value;
       for (const m of root.querySelectorAll('[data-mode]')) m.hidden = m.dataset.mode !== e.target.value;
@@ -90,7 +91,7 @@ ${p.images.length > 1 && html`<p class="place" aria-hidden="true">1 / ${p.images
 <p class="price">${euros(p.price_cents)} <small>${t('tax')}</small></p>
 <form><fieldset class="chips sizes"><legend>${t('size')}</legend>${p.variants.map(v => { const out = express && !v.stock; return html`<label><input type="radio" name="size" value="${v.id}" required${out ? html` disabled` : ''}${single ? html` checked` : ''}><span>${v.size}${out && html`<small>${t('soldOut')}</small>`}</span></label>`; })}</fieldset>
 <p class="stock" role="status"></p><div class="buy"><button class="btn wide"${open ? '' : html` disabled`}>${!open ? t('soldOut') : single ? t('addPrice', { p: euros(p.price_cents) }) : t('pickSize')}</button></div><p class="final">${t('returns')}</p></form>
-<div class="promise ${p.delivery}"><strong>${t(p.delivery)}, ${delay(p)}</strong><p>${t(express ? 'expressText' : 'orderText')}</p></div>
+<div class="promise ${p.delivery}"><strong>${t(p.delivery)}, ${delay(p)}</strong><p>${t(!express ? 'orderText' : selecting(settings) ? 'inStock' : 'expressText')}</p></div>
 ${tr(p, 'description') && html`<details open><summary>${t('description')}</summary><p class="text">${tr(p, 'description')}</p></details>`}
 <details><summary>${t('ship')}</summary>${fee}<p>${t('returnsText')} <a href="${link('/infos/livraison')}">${t('ship')}</a></p></details></div></article>
 ${more.length > 0 && html`<section class="more"><h2>${t('more')}</h2>${grid(more, 'row')}</section>`}`,

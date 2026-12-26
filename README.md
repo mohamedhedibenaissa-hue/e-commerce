@@ -51,7 +51,7 @@ Resend n'envoie d'e-mails aux clients qu'avec un nom de domaine vérifié.
 3. Supabase > Authentication > Sign In / Providers : désactive les nouvelles inscriptions.
 
 ### 5. Ouvrir la boutique
-Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouverte aux commandes ». Tant que ce n'est pas fait, aucune commande ne peut passer.
+Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouverte aux commandes ». Tant que ce n'est pas fait, aucune commande ne peut passer. Si un numéro WhatsApp est rempli, le client peut quand même y envoyer son panier : rien n'est enregistré ni réservé.
 
 ## Règles de vente
 - **Livraison rapide** : stock suivi par taille, réservé à la commande, rendu si elle est annulée.

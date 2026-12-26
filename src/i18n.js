@@ -41,6 +41,13 @@ const words = {
   waOpen: ['Ouvrir WhatsApp', 'Open WhatsApp'], waMessage: ['Bonjour, je viens de passer la commande {n} sur Twotwo, pour un total de {p}.', 'Hello, I have just placed order {n} on Twotwo, for a total of {p}.'],
   waNote: ['Après la validation, WhatsApp s’ouvre avec votre numéro de commande. Le paiement se fait hors du site.', 'After you order, WhatsApp opens with your order number. Payment happens outside this site.'],
   waHow: ['Votre numéro de commande part sur WhatsApp, puis vous payez selon les instructions affichées.', 'Your order number goes to WhatsApp, then you pay following the instructions shown.'],
+  // Boutique fermée aux commandes : le client envoie son panier sur WhatsApp.
+  pick: ['Votre panier', 'Your cart'], pickSend: ['Envoyer mon panier sur WhatsApp', 'Send my cart on WhatsApp'],
+  pickHello: ['Bonjour, voici mon panier sur Twotwo :', 'Hello, here is my cart on Twotwo:'], pickLine: ['- {n}, taille {s}, × {q} : {p}', '- {n}, size {s}, × {q}: {p}'],
+  pick1: ['Choisissez', 'Choose'], pick1Text: ['Ajoutez les articles qui vous plaisent au panier.', 'Add the items you like to your cart.'],
+  pick2: ['Envoyez', 'Send'], pick2Text: ['Votre panier part sur WhatsApp, déjà écrit.', 'Your cart goes to WhatsApp, already written.'],
+  pick3: ['Échangeons', 'Talk to us'], pick3Text: ['Nous vous répondons sur WhatsApp.', 'We reply on WhatsApp.'],
+  inStock: ['En stock.', 'In stock.'],
   after: ['Nous préparons le colis', 'We prepare your parcel'], afterText: ['Le délai commence dès que votre paiement est reçu.', 'The lead time starts once your payment is received.'],
   lost: ['Page introuvable', 'Page not found'], lostText: ['Cette page n’existe pas ou n’est plus en ligne.', 'This page does not exist or is no longer online.'], home: ['Retour à l’accueil', 'Back to home'], retry: ['Réessayer', 'Try again'],
   withdraw: ['Renoncer au contrat ici', 'Withdraw from the contract here'], withdrawTitle: ['Rétractation', 'Withdrawal'],

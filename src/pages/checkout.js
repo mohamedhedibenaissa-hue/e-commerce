@@ -2,6 +2,7 @@ import { html } from '../html.js';
 import { i18n, t, tr, link, euros, problem, count } from '../i18n.js';
 import { api, catalogue, forget, DEMO } from '../api/index.js';
 import { cart } from '../cart.js';
+import { selecting, selectionUrl } from '../selection.js';
 import { picture, delay } from './shop.js';
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
@@ -48,8 +49,20 @@ const summary = c => html`<ul class="lines">${c.items.map(({ p, v, qty }) => htm
 ${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><span>${euros(c.subtotal)}</span></p><p class="row"><span>${t('shipping')}</span><span>${c.shipping ? euros(c.shipping) : t('free')}</span></p><p class="row total"><span>${t('total')}</span><strong>${euros(c.total)}</strong></p>`;
 
 export function form({ data, go }) {
-  if (!data.settings.shop_open) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('closed')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
-  if (!cart.read(data).items.length) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
+  const picked = cart.read(data);
+  if (selecting(data.settings) && picked.items.length) return { title: t('pick'), body: html`<div class="wrap page narrow"><h1>${t('pick')}</h1><div class="summary"></div><a class="btn" target="_blank" rel="noopener">${t('pickSend')}</a></div>`,
+    mount(root) {
+      const box = root.querySelector('.summary');
+      const draw = async () => {
+        const now = await catalogue(), c = cart.read(now);
+        if (!box.isConnected) return removeEventListener('cart', draw);
+        if (!c.items.length) return go(link('/commande'), { replace: true });
+        box.innerHTML = summary(c); root.querySelector('.btn').href = selectionUrl(c, now.settings);
+      };
+      addEventListener('cart', draw); draw();
+    } };
+  if (!data.settings.shop_open && !selecting(data.settings)) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('closed')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
+  if (!picked.items.length) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
   return { title: t('checkout'), body: html`<form class="checkout"><div class="fields"><h1>${t('checkout')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
 ${field('name', html`autocomplete="name" maxlength="120" required`)}
 <div class="two">${field('email', html`type="email" autocomplete="email" maxlength="200" required`)}${field('phone', html`type="tel" autocomplete="tel" maxlength="30" pattern="${PHONE}" required`)}</div>

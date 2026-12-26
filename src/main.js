@@ -2,6 +2,7 @@ import { html } from './html.js';
 import { i18n, t, tr, link, euros, problem } from './i18n.js';
 import { api, catalogue, DEMO } from './api/index.js';
 import { cart } from './cart.js';
+import { selecting, selectionUrl } from './selection.js';
 import * as shop from './pages/shop.js';
 import * as checkout from './pages/checkout.js';
 import { legal } from './pages/legal.js';
@@ -38,7 +39,7 @@ new MutationObserver(paintBar).observe(document.body, { attributeFilter: ['data-
 async function drawCart() {
   const box = document.getElementById('drawer');
   if (!box) return;
-  const c = cart.read(await catalogue());
+  const data = await catalogue(), c = cart.read(data), pick = selecting(data.settings);
   document.getElementById('cart-count').textContent = c.count || '';
   const focus = document.activeElement?.dataset?.key, scrolled = box.querySelector('.lines')?.scrollTop || 0;
   box.innerHTML = html`<div class="panel"><div class="bar"><h2 id="cart-title">${t('cart')}</h2><button data-close>${t('close')}</button></div>
@@ -46,7 +47,7 @@ ${c.items.length ? html`<ul class="lines" tabindex="-1">${c.items.map(({ p, v, q
 <p>${t('size')} ${v.size}</p><p class="when ${p.delivery}">${shop.delay(p)}</p>
 <div class="stepper"><button data-key="less-${v.id}" data-set="${v.id}" data-qty="${qty - 1}" aria-label="${t('less')}">−</button><span aria-label="${t('qty')}">${qty}</span><button data-key="plus-${v.id}" data-set="${v.id}" data-qty="${qty + 1}" aria-label="${t('plus')}"${qty >= max ? html` disabled` : ''}>+</button></div></div>
 <strong>${euros(p.price_cents * qty)}</strong></li>`)}</ul>
-<div class="sum">${c.toFree && html`<div class="free"><p>${c.toFree.left ? t('toFree', { p: euros(c.toFree.left) }) : t('isFree')}</p><i style="--part:${c.toFree.part}%"></i></div>`}${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><strong>${euros(c.subtotal)}</strong></p><a class="btn wide" href="${link('/commande')}">${t('checkout')}</a></div>`
+<div class="sum">${c.toFree && html`<div class="free"><p>${c.toFree.left ? t('toFree', { p: euros(c.toFree.left) }) : t('isFree')}</p><i style="--part:${c.toFree.part}%"></i></div>`}${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><strong>${euros(c.subtotal)}</strong></p>${pick ? html`<a class="btn wide" href="${selectionUrl(c, data.settings)}" target="_blank" rel="noopener">${t('pickSend')}</a>` : html`<a class="btn wide" href="${link('/commande')}">${t('checkout')}</a>`}</div>`
     : html`<p class="big">${t('cartEmpty')}</p><div class="doors"><a class="express" href="${link('/boutique')}?delai=express">${t('express')}<small>${t('hours')}</small></a><a class="on_order" href="${link('/boutique')}?delai=on_order">${t('on_order')}<small>${t('orderShort')}</small></a></div>`}</div>`;
   box.querySelector('.lines')?.scrollTo(0, scrolled);
   if (box.open && focus) (box.querySelector(`[data-key="${focus}"]:not(:disabled)`) || box.querySelector('[data-close]')).focus();
