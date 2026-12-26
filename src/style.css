@@ -110,7 +110,7 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 /* Accueil */
 .allure { position: relative; background: var(--tone); color: var(--on); transition: background .45s, color .45s; }
 .allure > .switch { position: absolute; z-index: 1; left: var(--gut); top: clamp(1.5rem, 5vh, 3.5rem); display: flex; flex-wrap: wrap; box-shadow: none; padding: 0; width: calc(50% - var(--gut)); }
-.allure > .switch legend { width: 100%; }
+.allure > .switch legend { width: 100%; font-size: 1.35rem; line-height: 1.2; }
 .allure .switch label { display: block; }
 .allure .switch span { border: 1.5px solid currentColor; }
 .allure .switch :checked + span { border-color: var(--on); }
@@ -120,9 +120,7 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 .say h1 span { display: block; white-space: nowrap; }
 .mode[data-mode=express] h1 { font-stretch: 125%; }
 .mode[data-mode=on_order] h1 { font-size: 17cqi; font-stretch: 75%; letter-spacing: -.03em; }
-.say p { margin-block: 1.3rem 1.6rem; max-width: 34ch; font-size: 1.15rem; }
-.say .btn { background: var(--on); color: var(--tone); outline-color: var(--on); }
-@media (hover: hover) { .say .btn:hover:not(:disabled) { background: var(--on); } }
+.say p { margin-top: 1.3rem; max-width: 34ch; font-size: 1.15rem; }
 .four { grid-template: 1fr 1fr / 1fr 1fr; }
 .four li, .four .card { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .four .pic { flex: 1 1 14rem; aspect-ratio: auto; min-height: 0; position: relative; }
@@ -372,6 +370,8 @@ footer nav a { padding-block: .4rem; }
   :root { --top: 6.1rem; }
   .top nav { order: 3; flex: 0 0 calc(100% + 2 * var(--gut)); flex-wrap: nowrap; gap: 1.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
   .top nav a { flex: none; }
+  .top nav { justify-content: safe center; }
+  .allure > .switch legend { text-align: center; margin-bottom: .9rem; }
   [data-page=commande] { --top: 3.6rem; }
   [data-page=commande] .top nav { display: none; }
   .tools .long { display: none; }
@@ -381,7 +381,7 @@ footer nav a { padding-block: .4rem; }
   .allure > .switch label { flex: 1; }
   .allure > .switch span { padding-inline: .6rem; }
   .say { padding: 1.8rem var(--gut) 1.8rem; }
-  .say p { margin-block: 1rem 1.3rem; font-size: 1.05rem; }
+  .say p { margin-top: 1rem; font-size: 1.05rem; }
   .four .pic { flex: none; aspect-ratio: 1; }
   .grid { grid-template-columns: 1fr 1fr; }
   .cap { grid-template-columns: minmax(0, 1fr); padding: .7rem .85rem 1.2rem; }

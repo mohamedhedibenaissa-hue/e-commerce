@@ -21,7 +21,7 @@ export function home({ data: { products, categories } }) {
   const first = by('express').length || !by('on_order').length ? 'express' : 'on_order';
   // Les deux allures partagent l'écran : on bascule sans quitter la page.
   const mode = (d, title, text) => { const n = by(d).length; return html`<div class="mode" data-mode="${d}"${d === first ? '' : html` hidden`}><div class="say"><h1>${t(title).split('|').map(l => html`<span>${l} </span>`)}</h1><p>${t(text)}</p>
-${n > 0 && html`<a class="btn" href="${link('/boutique')}?delai=${d}">${n === 1 ? t('seeOne') : t('seeCount', { n })}</a>`}${!n && html`<p>${t('soon')}</p>`}</div>${n > 0 && grid(by(d).slice(0, 4), 'four')}</div>`; };
+${!n && html`<p>${t('soon')}</p>`}</div>${n > 0 && grid(by(d).slice(0, 4), 'four')}</div>`; };
   return { title: '', tone: first, body: html`<section class="allure"><fieldset class="switch"><legend>${t('pace')}</legend>${WAYS.map(d => html`<label><input type="radio" name="allure" value="${d}"${d === first ? html` checked` : ''}><span>${t(d)}</span></label>`)}</fieldset>
 ${mode('express', 'expressTitle', 'expressText')}${mode('on_order', 'orderTitle', 'orderText')}</section>
 <nav class="cats" aria-label="${t('categories')}">${categories.map((c, i) => html`<a href="${link('/boutique')}?categorie=${c.slug}"><h2>${tr(c, 'name')}</h2><span>${count(products.filter(p => p.category_id === c.id).length)}</span>
