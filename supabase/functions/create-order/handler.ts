@@ -27,12 +27,12 @@ function parse(body: Record<string, unknown>) {
 function details(o: any, lang: string) {
   const en = lang === 'en';
   // deno-lint-ignore no-explicit-any
-  const rows = o.items.map((i: any) => `<tr><td style="padding:8px 0;border-top:1px solid #d9dfec">${esc(i.name)}<br><small>${en ? 'Size' : 'Taille'} ${esc(i.size)}, ${i.qty} × ${euros(i.price_cents, lang)}<br>${
+  const rows = o.items.map((i: any) => `<tr><td style="padding:8px 0;border-top:1px solid #e3dacb">${esc(i.name)}<br><small>${en ? 'Size' : 'Taille'} ${esc(i.size)}, ${i.qty} × ${euros(i.price_cents, lang)}<br>${
     i.delivery === 'express' ? (en ? 'Fast delivery, 24 to 48 h' : 'Livraison rapide, 24 à 48 h')
       : (en ? `Made to order, ${i.lead_min_days} to ${i.lead_max_days} days` : `Sur commande, ${i.lead_min_days} à ${i.lead_max_days} jours`)}</small></td>
-<td style="padding:8px 0;border-top:1px solid #d9dfec;text-align:right;vertical-align:top">${euros(i.price_cents * i.qty, lang)}</td></tr>`).join('');
+<td style="padding:8px 0;border-top:1px solid #e3dacb;text-align:right;vertical-align:top">${euros(i.price_cents * i.qty, lang)}</td></tr>`).join('');
   return `<table style="width:100%;border-collapse:collapse">${rows}
-<tr><td style="padding:8px 0;border-top:1px solid #d9dfec">${en ? 'Delivery' : 'Livraison'}</td><td style="border-top:1px solid #d9dfec;text-align:right">${euros(o.shipping_cents, lang)}</td></tr>
+<tr><td style="padding:8px 0;border-top:1px solid #e3dacb">${en ? 'Delivery' : 'Livraison'}</td><td style="border-top:1px solid #e3dacb;text-align:right">${euros(o.shipping_cents, lang)}</td></tr>
 <tr><td><b>Total</b></td><td style="text-align:right"><b>${euros(o.total_cents, lang)}</b></td></tr></table>
 <p>${[o.name, o.address, o.address2, `${o.zip} ${o.city}`].filter(Boolean).map(esc).join('<br>')}</p>`;
 }

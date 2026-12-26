@@ -7,7 +7,7 @@ import * as checkout from './pages/checkout.js';
 import { legal } from './pages/legal.js';
 
 const app = document.getElementById('app');
-const logo = html`<span class="logo" role="img" aria-label="Vlan"><span>V</span><i>l</i><span>an</span></span>`;
+const logo = html`<span class="logo" role="img" aria-label="Vero"><span>Vero</span></span>`;
 let current = 0, frame = '';
 
 const routes = [
@@ -32,7 +32,7 @@ ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
 }
 
 /** Barre du navigateur mobile accordée à l'écran, y compris quand on bascule d'allure. */
-const paintBar = () => { document.querySelector('[name=theme-color]').content = { express: '#5b0f22', on_order: '#b9d6ee' }[document.body.dataset.tone] || '#ffffff'; };
+const paintBar = () => { document.querySelector('[name=theme-color]').content = { express: '#000000', on_order: '#dcc7a6' }[document.body.dataset.tone] || '#ffffff'; };
 new MutationObserver(paintBar).observe(document.body, { attributeFilter: ['data-tone'] });
 
 async function drawCart() {
@@ -73,13 +73,13 @@ async function render({ scroll = 0, animate = true } = {}) {
     console.error(e);
     if (turn !== current) return;
     frame = '';
-    app.innerHTML = html`<main class="wrap page"><h1>Vlan</h1><p>${problem(e)}</p><button class="btn" data-retry>${t('retry')}</button></main>`;
+    app.innerHTML = html`<main class="wrap page"><h1>Vero</h1><p>${problem(e)}</p><button class="btn" data-retry>${t('retry')}</button></main>`;
     return;
   }
   if (turn !== current) return;
   const swap = () => {
     document.documentElement.lang = i18n.lang;
-    document.title = view.title ? `${view.title} · Vlan` : 'Vlan';
+    document.title = view.title ? `${view.title} · Vero` : 'Vero';
     const key = i18n.lang + data.settings.contact_email;
     if (frame !== key || !document.getElementById('main')) { app.innerHTML = layout(data, path); frame = key; }
     else document.querySelector('.tools a').href = (en ? '' : '/en') + (path === '/' && !en ? '' : path) + location.search;

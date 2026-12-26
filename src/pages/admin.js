@@ -7,7 +7,7 @@ const STATUS = { new: 'Nouvelle', paid: 'Payée', prepared: 'Préparée', shippe
 const STEPS = ['new', 'paid', 'prepared', 'shipped', 'delivered'];
 const ACTIONS = { paid: 'Marquer payée', prepared: 'Marquer préparée', shipped: 'Marquer expédiée', delivered: 'Marquer livrée' };
 const TODO = { new: 'À encaisser', paid: 'À préparer', prepared: 'À expédier' };
-const LOGO = html`<span class="logo" role="img" aria-label="Vlan"><span>V</span><i>l</i><span>an</span></span>`;
+const LOGO = html`<span class="logo" role="img" aria-label="Vero"><span>Vero</span></span>`;
 const LABELS = { legal_name: 'nom ou raison sociale', address: 'adresse', siret: 'SIRET', contact_email: 'e-mail', payment_fr: 'instructions de paiement', shipping_cents: 'frais de livraison' };
 /** Demande une confirmation dans la page ; répond vrai ou faux. */
 const ask = (title, text, yes) => new Promise(done => {
@@ -41,7 +41,7 @@ async function shrink(file) {
 }
 
 export async function start(app, active) {
-  document.title = 'Admin · Vlan';
+  document.title = 'Admin · Vero';
   const [, , section = '', id = ''] = location.pathname.split('/');
   // Message bref en bas d'écran, avec un retour en arrière quand l'action le permet.
   const reload = async (message, undo) => {

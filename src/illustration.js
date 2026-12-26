@@ -1,10 +1,10 @@
 import { html, trusted } from './html.js';
 // Dessin affiché tant qu'un produit n'a pas de photo. Le V du logo signe chaque pièce.
 const TONES = [
-  { bg: '#eef4fa', main: '#5b0f22', shade: '#430815', trim: '#b9d6ee', mark: '#ffffff' },
-  { bg: '#d3e5f4', main: '#ffffff', shade: '#dfe6ee', trim: '#5b0f22', mark: '#5b0f22' },
-  { bg: '#f7e9ec', main: '#8fb9de', shade: '#6d9dc7', trim: '#26070f', mark: '#ffffff' },
-  { bg: '#e6ebf0', main: '#26070f', shade: '#3d1520', trim: '#d98a9b', mark: '#b9d6ee' },
+  { bg: '#f6f1e8', main: '#141210', shade: '#322d26', trim: '#dcc7a6', mark: '#ffffff' },
+  { bg: '#dcc7a6', main: '#ffffff', shade: '#ece5d9', trim: '#141210', mark: '#141210' },
+  { bg: '#ece3d3', main: '#b99768', shade: '#9a7a4e', trim: '#141210', mark: '#ffffff' },
+  { bg: '#e6e4e0', main: '#f3e9d7', shade: '#dccfb6', trim: '#141210', mark: '#141210' },
 ];
 const p = (fill, d) => `<path fill="${fill}" d="${d}"/>`;
 const line = (stroke, d, w = 4) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;

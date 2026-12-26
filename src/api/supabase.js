@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { auth: { storageKey: 'vlan-admin' } });
+const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { auth: { storageKey: 'vero-admin' } });
 const fail = (code, detail) => Object.assign(new Error(code), { code, detail });
 const ok = ({ data, error }) => { if (error) throw fail(error.message, error.details); return data; };
 

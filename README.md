@@ -1,4 +1,4 @@
-# Vlan
+# Vero
 
 Boutique de vêtements, sneakers et accessoires, en français et en anglais. Site statique (Vite) sur Cloudflare Pages ; base de données, connexion, photos et Edge Functions sur Supabase.
 
@@ -34,7 +34,7 @@ Dans le dépôt : Settings > Secrets and variables > Actions.
 | Variables | `CLOUDFLARE_ACCOUNT_ID` | Account ID | requis |
 | Variables | `SITE_URL` | adresse du site, pour les liens des e-mails | dès que l'adresse est connue |
 | Secrets | `RESEND_API_KEY` | clé [Resend](https://resend.com) | pour les e-mails |
-| Variables | `EMAIL_FROM` | `Vlan <commandes@ton-domaine.fr>` | pour les e-mails |
+| Variables | `EMAIL_FROM` | `Vero <commandes@ton-domaine.fr>` | pour les e-mails |
 | Secrets | `TURNSTILE_SECRET_KEY` | Cloudflare > Turnstile | anti-robot |
 | Variables | `TURNSTILE_SITE_KEY` | Cloudflare > Turnstile | anti-robot |
 
