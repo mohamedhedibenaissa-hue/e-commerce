@@ -52,6 +52,11 @@ export async function orders(status, page) {
   if (error) throw fail(error.message);
   return { rows: data, total: count };
 }
+export async function countOrders(status) {
+  const { count, error } = await db.from('orders').select('id', { count: 'exact', head: true }).eq('status', status);
+  if (error) throw fail(error.message);
+  return count;
+}
 export const order = async id => ok(await db.from('orders').select('*, order_items(*), order_events(*), withdrawals(*)').eq('id', id).single());
 export const setStatus = async (id, status) => ok(await db.rpc('set_order_status', { p_order: id, p_status: status }));
 export const products = () => allProducts(q => q);

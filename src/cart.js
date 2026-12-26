@@ -32,7 +32,8 @@ export const cart = {
     const subtotal = items.reduce((n, i) => n + i.p.price_cents * i.qty, 0);
     const free = settings.free_shipping_from_cents != null && subtotal >= settings.free_shipping_from_cents;
     const shipping = free ? 0 : settings.shipping_cents ?? 0;
-    return { items, subtotal, shipping, total: subtotal + shipping, count: items.reduce((n, i) => n + i.qty, 0),
+    const toFree = settings.free_shipping_from_cents > 0 ? { left: Math.max(0, settings.free_shipping_from_cents - subtotal), part: Math.min(100, Math.round(subtotal / settings.free_shipping_from_cents * 100)) } : null;
+    return { items, subtotal, shipping, toFree, total: subtotal + shipping, count: items.reduce((n, i) => n + i.qty, 0),
       mixed: new Set(items.map(i => i.p.delivery)).size > 1 };
   },
 };

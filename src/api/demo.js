@@ -10,14 +10,23 @@ const rows = [
 ];
 let next = 1000;
 let list = rows.map(([name_fr, name_en, category_id, shape, price_cents, delivery, sizes], i) => ({
-  id: i + 1, slug: name_fr.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'), name_fr, name_en, category_id, shape, price_cents, delivery, brand: '',
+  id: i + 1, slug: name_fr.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'), name_fr, name_en, category_id, shape, tone: [1, 2, 3, 0, 2, 2, 3, 3, 1, 0, 1, 0][i], price_cents, delivery, brand: '',
   description_fr: 'Fiche d’exemple. Votre texte de présentation apparaîtra ici : matières, coupe, entretien.', description_en: 'Sample page. Your own description goes here: fabric, fit, care.',
   lead_min_days: 10, lead_max_days: 20, images: [], published: true,
   variants: sizes.split(' ').map((size, n) => ({ id: (i + 1) * 10 + n, size, stock: (i + n * 2) % 5, position: n })),
 })).reverse();
 let conf = { id: 1, shop_open: true, shipping_cents: 590, free_shipping_from_cents: 12000, payment_fr: 'Exemple : virement bancaire sous 5 jours, avec le numéro de commande en référence.', payment_en: 'Example: bank transfer within 5 days, quoting your order number.',
   contact_email: 'contact@exemple.fr', phone: '', legal_name: '', legal_form: '', address: '', siret: '', vat: '', director: '', mediator: '' };
-let saved = [], asked = [];
+let asked = [];
+// Commandes d'exemple, une par étape, pour montrer l'admin.
+const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
+let saved = [['Camille Exemple', 'new', 2, [2, 1]], ['Alex Exemple', 'new', 5, [5]], ['Noa Exemple', 'paid', 20, [7, 6]], ['Sacha Exemple', 'prepared', 27, [10]], ['Lou Exemple', 'shipped', 50, [4]], ['Charlie Exemple', 'delivered', 170, [11]]].map(([name, status, h, ids], n) => {
+  const items = ids.map(id => list.find(p => p.id === id)), subtotal_cents = items.reduce((s, p) => s + p.price_cents, 0), shipping_cents = subtotal_cents >= 12000 ? 0 : 590;
+  const steps = ['new', 'paid', 'prepared', 'shipped', 'delivered'];
+  return { id: `exemple-${n + 1}`, number: `AL-EXEMPLE${n + 1}`, status, name, email: 'client@exemple.fr', phone: '06 00 00 00 00', address: '1 rue de l’Exemple', address2: '', zip: '75000', city: 'Paris', note: '', created_at: ago(h), subtotal_cents, shipping_cents, total_cents: subtotal_cents + shipping_cents,
+    order_items: items.map(p => ({ name: p.name_fr, size: p.variants[0].size, delivery: p.delivery, lead_min_days: p.lead_min_days, lead_max_days: p.lead_max_days, price_cents: p.price_cents, qty: 1, variant_id: p.variants[0].id })),
+    order_events: steps.slice(0, steps.indexOf(status) + 1).map((s, i) => ({ status: s, at: ago(h - i * h / 8) })) };
+});
 const at = () => new Date().toISOString(), copy = x => structuredClone(x);
 const fail = (code, detail) => { throw Object.assign(new Error(code), { code, detail }); };
 const full = p => ({ ...p, category: cats.find(c => c.id === p.category_id)?.slug });
@@ -46,6 +55,7 @@ export const isAdmin = async () => logged;
 export const login = async () => (logged = true);
 export const logout = async () => { logged = false; };
 export const orders = async (status, page) => { const r = saved.filter(o => !status || o.status === status); return copy({ rows: r.slice(page * 30, page * 30 + 30), total: r.length }); };
+export const countOrders = async status => saved.filter(o => o.status === status).length;
 export const order = async id => { const o = saved.find(x => x.id === id) || fail('order_not_found'); return copy({ ...o, withdrawals: asked.find(w => w.order_id === id) || null }); };
 export async function setStatus(id, status) {
   const o = saved.find(x => x.id === id);

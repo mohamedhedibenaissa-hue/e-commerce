@@ -1,11 +1,20 @@
 import { html } from '../html.js';
-import { i18n, t, tr, link, euros, problem } from '../i18n.js';
+import { i18n, t, tr, link, euros, problem, count } from '../i18n.js';
 import { api, catalogue, forget } from '../api/index.js';
 import { cart } from '../cart.js';
+import { picture, delay } from './shop.js';
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const PHONE = String.raw`\+?[\d\s\(\)\.\-]{8,}`; // hors du gabarit html, qui retirerait les barres obliques
-const field = (key, attrs, cls = '') => html`<label class="${cls}">${t(key)}<input name="${key}" ${attrs}></label>`;
+const field = (key, attrs) => html`<label>${t(key)}<input name="${key}" id="f-${key}" aria-describedby="e-${key}" ${attrs}><small class="wrong" id="e-${key}"></small></label>`;
+const why = i => i.validity.valid ? '' : i.validity.valueMissing ? t(i.type === 'checkbox' ? 'acceptFirst' : 'required') : t({ email: 'badEmail', phone: 'badPhone', zip: 'badZip' }[i.name] || 'e_invalid');
+/** Erreurs écrites sous chaque champ, dans la langue du site : à la sortie du champ, puis à l'envoi. */
+function explainFields(form) {
+  const show = i => { const box = i.parentElement.querySelector('.wrong'); if (box) { box.textContent = why(i); i.setAttribute('aria-invalid', !i.validity.valid); } return box; };
+  form.addEventListener('change', e => show(e.target));
+  form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') show(e.target); });
+  form.addEventListener('invalid', e => { if (!show(e.target)) return; e.preventDefault(); if (form.querySelector(':invalid:not(fieldset)') === e.target) e.target.focus(); }, true);
+}
 const trap = html`<div class="trap" aria-hidden="true"><label>Site web<input name="website" tabindex="-1" autocomplete="off"></label></div><div class="captcha"></div>`;
 
 let script;
@@ -23,6 +32,7 @@ async function captcha(root) {
 function wire(root, send) {
   const form = root.querySelector('form'), error = form.querySelector('.error'), button = form.querySelector('.btn'), label = button.textContent;
   let widget = null;
+  explainFields(form);
   captcha(root).then(id => { widget = id; }, () => { error.textContent = t('e_captcha'); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -34,22 +44,23 @@ function wire(root, send) {
   return form;
 }
 
-const summary = c => html`<ul class="lines">${c.items.map(({ p, v, qty }) => html`<li><div><strong>${tr(p, 'name')}</strong><p>${t('size')} ${v.size}, × ${qty}<br>${t(p.delivery)}</p></div><span>${euros(p.price_cents * qty)}</span></li>`)}</ul>
+const summary = c => html`<ul class="lines">${c.items.map(({ p, v, qty }) => html`<li><div class="pic">${picture(p)}</div><div><strong>${tr(p, 'name')}</strong><p>${t('size')} ${v.size}, × ${qty}</p><p class="when ${p.delivery}">${delay(p)}</p></div><span>${euros(p.price_cents * qty)}</span></li>`)}</ul>
 ${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><span>${euros(c.subtotal)}</span></p><p class="row"><span>${t('shipping')}</span><span>${c.shipping ? euros(c.shipping) : t('free')}</span></p><p class="row total"><span>${t('total')}</span><strong>${euros(c.total)}</strong></p>`;
 
 export function form({ data, go }) {
-  if (!data.settings.shop_open) return { title: t('checkout'), body: html`<div class="wrap page"><h1>${t('checkout')}</h1><p>${t('closed')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
-  if (!cart.read(data).items.length) return { title: t('checkout'), body: html`<div class="wrap page"><h1>${t('checkout')}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
-  return { title: t('checkout'), body: html`<div class="wrap page"><h1>${t('checkout')}</h1><form class="checkout"><div class="fields"><h2>${t('details')}</h2>
+  if (!data.settings.shop_open) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('closed')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
+  if (!cart.read(data).items.length) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
+  return { title: t('checkout'), body: html`<form class="checkout"><div class="fields"><h1>${t('checkout')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
 ${field('name', html`autocomplete="name" maxlength="120" required`)}
 <div class="two">${field('email', html`type="email" autocomplete="email" maxlength="200" required`)}${field('phone', html`type="tel" autocomplete="tel" maxlength="30" pattern="${PHONE}" required`)}</div>
+<h2>${t('where')}</h2><p class="hint">${t('metro')}</p>
 ${field('address', html`autocomplete="address-line1" maxlength="200" required`)}${field('address2', html`autocomplete="address-line2" maxlength="200"`)}
 <div class="two">${field('zip', html`autocomplete="postal-code" inputmode="numeric" pattern="(?!9[78])[0-9]{5}" maxlength="5" title="${t('metro')}" required`)}${field('city', html`autocomplete="address-level2" maxlength="100" required`)}</div>
-<p class="hint">${t('metro')}</p><label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+<label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>
 <h2>${t('payTitle')}</h2><p>${t('payNote')}</p></div>
-<aside><h2>${t('cart')}</h2><div class="summary"></div>${trap}
-<label class="check"><input type="checkbox" required><span>${t('accept')} <a href="${link('/infos/cgv')}" target="_blank">${t('terms')}</a></span></label>
-<p class="error" role="alert"></p><button class="btn wide">${t('order')}</button></aside></form></div>`,
+<aside id="recap"><h2>${t('recap')}</h2><div class="summary"></div>${trap}
+<label class="check"><input type="checkbox" aria-describedby="e-accept" required><span>${t('accept')} <a href="${link('/infos/cgv')}" target="_blank">${t('terms')}</a><small class="wrong" id="e-accept"></small></span></label>
+<p class="error" role="alert"></p><button class="btn wide">${t('order')}</button></aside></form>`,
     mount(root) {
       // Une clé par affichage du formulaire : renvoyer la même commande n'en crée pas une seconde.
       let key = crypto.randomUUID(), shown;
@@ -59,6 +70,7 @@ ${field('address', html`autocomplete="address-line1" maxlength="200" required`)}
         if (!c.items.length) return go(link('/commande'), { replace: true });
         if (shown && shown.total !== c.total) key = crypto.randomUUID();
         shown = c; box.innerHTML = summary(c);
+        root.querySelector('.recap-link').textContent = t('recapLink', { n: count(c.count), p: euros(c.total) });
       };
       addEventListener('cart', draw); draw();
       wire(root, async values => {
@@ -80,8 +92,11 @@ ${field('address', html`autocomplete="address-line1" maxlength="200" required`)}
 export function thanks({ data: { settings } }) {
   let o; try { o = JSON.parse(sessionStorage.getItem('last-order')); } catch { /* rien */ }
   if (!o) return null;
-  return { title: t('number', { n: o.number }), body: html`<div class="wrap page narrow"><h1>${t('thanks')}</h1><p class="big">${t('number', { n: o.number })}, ${euros(o.total_cents)}</p><p>${t('keep')}</p>
-<h2>${t('howPay')}</h2><p class="text">${tr(settings, 'payment')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` };
+  return { title: t('number', { n: o.number }), tone: 'on_order', body: html`<div class="thanks"><div class="wrap"><h1>${t('thanks')}</h1><p class="ticket">${o.number}</p><p>${t('keep')}</p><button data-copy>${t('copy')}</button></div></div>
+<section class="wrap how"><ol><li><h3>${t('howPay')}</h3><p class="big">${t('amount', { p: euros(o.total_cents) })}</p><p class="text">${tr(settings, 'payment')}</p></li><li><h3>${t('after')}</h3><p>${t('afterText')}</p></li><li><h3>${t('how3')}</h3><p>${t('how3Text')}</p></li></ol><p><a class="btn" href="${link('/')}">${t('home')}</a></p></section>`,
+    mount: root => root.querySelector('[data-copy]').addEventListener('click', async e => {
+      try { await navigator.clipboard.writeText(o.number); e.target.textContent = t('copied'); } catch { getSelection().selectAllChildren(root.querySelector('.ticket')); }
+    }) };
 }
 
 export const withdrawal = () => ({ title: t('withdrawTitle'), body: html`<div class="wrap page narrow"><h1>${t('withdrawTitle')}</h1><p>${t('withdrawText')}</p><form class="fields">

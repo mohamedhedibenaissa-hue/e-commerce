@@ -7,29 +7,33 @@ import * as checkout from './pages/checkout.js';
 import { legal } from './pages/legal.js';
 
 const app = document.getElementById('app');
-const logo = html`<svg class="logo" viewBox="0 0 150 40" role="img" aria-label="Allant"><text x="0" y="32">A</text><path d="M35.500 4h6L35 32h-6z"/><path class="bar" d="M46.500 4h6L46 32h-6z"/><text x="52" y="32">ant</text></svg>`;
+const logo = html`<span class="logo" role="img" aria-label="Allant"><span>A</span><i>ll</i><span>ant</span></span>`;
 let current = 0, frame = '';
 
 const routes = [
   [/^\/$/, shop.home], [/^\/boutique$/, shop.list], [/^\/article\/([a-z0-9-]+)$/, shop.product],
   [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal],
 ];
-const lost = () => ({ title: t('lost'), body: html`<div class="wrap page"><h1>${t('lost')}</h1><p>${t('lostText')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` });
+const lost = () => ({ title: t('lost'), body: html`<div class="wrap page empty"><h1>${t('lost')}</h1><p>${t('lostText')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` });
 
 function layout(data, path) {
   const other = i18n.lang === 'en' ? 'fr' : 'en';
   const swap = (other === 'en' ? '/en' : '') + (path === '/' && other === 'en' ? '' : path) + location.search;
   return html`<a class="skip" href="#main">${t('skip')}</a>
 ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
-<header class="top"><div class="wrap"><a class="brand" href="${link('/')}">${logo}</a>
+<header class="top"><a class="brand" href="${link('/')}">${logo}</a>
 <nav aria-label="${t('categories')}">${data.categories.map(c => html`<a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>`)}</nav>
-<div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}">${other === 'en' ? 'English' : 'Français'}</a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></div></header>
+<div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}" aria-label="${other === 'en' ? 'English' : 'Français'}"><span class="long">${other === 'en' ? 'English' : 'Français'}</span><span class="short">${other.toUpperCase()}</span></a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></header>
 <main id="main" tabindex="-1"></main>
-<footer><div class="wrap"><div>${logo}<p>${t('footer')}</p></div>
+<footer><div class="wrap"><p class="big">${t('footer')}</p>
 <nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t('ship')}</a><a href="${link('/infos/cgv')}">${t('cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a><a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a></nav>
-<p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}</p></div></footer>
-<dialog id="drawer" aria-label="${t('cart')}"></dialog>`;
+<p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
+<dialog class="sheet" id="drawer" aria-label="${t('cart')}"></dialog>`;
 }
+
+/** Barre du navigateur mobile accordée à l'écran, y compris quand on bascule d'allure. */
+const paintBar = () => { document.querySelector('[name=theme-color]').content = { express: '#5b0f22', on_order: '#b9d6ee' }[document.body.dataset.tone] || '#ffffff'; };
+new MutationObserver(paintBar).observe(document.body, { attributeFilter: ['data-tone'] });
 
 async function drawCart() {
   const box = document.getElementById('drawer');
@@ -37,13 +41,13 @@ async function drawCart() {
   const c = cart.read(await catalogue());
   document.getElementById('cart-count').textContent = c.count || '';
   const focus = document.activeElement?.dataset?.key, scrolled = box.querySelector('.lines')?.scrollTop || 0;
-  box.innerHTML = html`<div class="drawer"><div class="bar"><h2 id="cart-title">${t('cart')}</h2><button data-close>${t('close')}</button></div>
+  box.innerHTML = html`<div class="panel"><div class="bar"><h2 id="cart-title">${t('cart')}</h2><button data-close>${t('close')}</button></div>
 ${c.items.length ? html`<ul class="lines" tabindex="-1">${c.items.map(({ p, v, qty, max }) => html`<li><div class="pic">${shop.picture(p)}</div><div><a href="${link(`/article/${p.slug}`)}">${tr(p, 'name')}</a>
-<p>${t('size')} ${v.size}<br>${t(p.delivery)}, ${shop.delay(p)}</p>
+<p>${t('size')} ${v.size}</p><p class="when ${p.delivery}">${shop.delay(p)}</p>
 <div class="stepper"><button data-key="less-${v.id}" data-set="${v.id}" data-qty="${qty - 1}" aria-label="${t('less')}">−</button><span aria-label="${t('qty')}">${qty}</span><button data-key="plus-${v.id}" data-set="${v.id}" data-qty="${qty + 1}" aria-label="${t('plus')}"${qty >= max ? html` disabled` : ''}>+</button></div></div>
 <strong>${euros(p.price_cents * qty)}</strong></li>`)}</ul>
-<div class="sum">${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><strong>${euros(c.subtotal)}</strong></p><a class="btn wide" href="${link('/commande')}">${t('checkout')}</a></div>`
-    : html`<p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a>`}</div>`;
+<div class="sum">${c.toFree && html`<div class="free"><p>${c.toFree.left ? t('toFree', { p: euros(c.toFree.left) }) : t('isFree')}</p><i style="--part:${c.toFree.part}%"></i></div>`}${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><strong>${euros(c.subtotal)}</strong></p><a class="btn wide" href="${link('/commande')}">${t('checkout')}</a></div>`
+    : html`<p class="big">${t('cartEmpty')}</p><div class="doors"><a class="express" href="${link('/boutique')}?delai=express">${t('express')}<small>${t('hours')}</small></a><a class="on_order" href="${link('/boutique')}?delai=on_order">${t('on_order')}<small>${t('orderShort')}</small></a></div>`}</div>`;
   box.querySelector('.lines')?.scrollTo(0, scrolled);
   if (box.open && focus) (box.querySelector(`[data-key="${focus}"]:not(:disabled)`) || box.querySelector('[data-close]')).focus();
 }
@@ -52,6 +56,8 @@ async function render({ scroll = 0, animate = true } = {}) {
   const turn = ++current;
   if (location.pathname.startsWith('/admin')) {
     frame = '';
+    document.body.dataset.tone = '';
+    document.body.dataset.page = 'admin';
     document.documentElement.lang = i18n.lang = 'fr';
     return (await import('./pages/admin.js')).start(app, () => turn === current);
   }
@@ -80,6 +86,8 @@ async function render({ scroll = 0, animate = true } = {}) {
     document.getElementById('drawer').close();
     const main = document.getElementById('main');
     main.innerHTML = view.body;
+    document.body.dataset.tone = view.tone || '';
+    document.body.dataset.page = path.split('/')[1] || 'home';
     for (const a of document.querySelectorAll('.top nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === location.pathname + location.search);
     drawCart();
     view.mount?.(main);
@@ -101,10 +109,11 @@ addEventListener('popstate', e => render({ scroll: e.state?.y || 0 }));
 addEventListener('cart', drawCart);
 document.addEventListener('click', e => {
   const el = e.target.closest('a, button');
-  if (e.target.id === 'drawer') return e.target.close(); // clic hors du panneau
+  if (e.target.tagName === 'DIALOG') return e.target.close(); // clic hors du panneau
   if (!el) return;
   if (el.dataset.set) return cart.set(Number(el.dataset.set), Number(el.dataset.qty));
   if ('cart' in el.dataset) return document.getElementById('drawer').showModal();
+  if (el.dataset.open) return document.getElementById(el.dataset.open).showModal();
   if ('close' in el.dataset) return el.closest('dialog').close();
   if ('retry' in el.dataset) return render();
   if (el.tagName !== 'A' || el.origin !== location.origin || el.target || el.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

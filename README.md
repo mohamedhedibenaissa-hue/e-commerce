@@ -65,4 +65,4 @@ Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouve
 
 Ils appliquent les vraies migrations sur un Postgres embarqué et vérifient droits d'accès, stock, statuts et Edge Functions. Pour modifier la base, ajoute un nouveau fichier dans `supabase/migrations` sans toucher aux anciens.
 
-Police : Red Hat Display, licence SIL OFL (`public/font-LICENSE.txt`).
+Police : Mona Sans, licence SIL OFL (`public/font-LICENSE.txt`).
