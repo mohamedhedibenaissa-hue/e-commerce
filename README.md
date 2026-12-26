@@ -29,9 +29,9 @@ Dans le dépôt : Settings > Secrets and variables > Actions.
 | --- | --- | --- | --- |
 | Secrets | `SUPABASE_ACCESS_TOKEN` | jeton Supabase | requis |
 | Secrets | `CLOUDFLARE_API_TOKEN` | jeton Cloudflare | requis |
-| Variables | `SUPABASE_PROJECT_REF` | identifiant du projet | requis |
-| Variables | `SUPABASE_KEY` | clé publishable (publique) | requis |
-| Variables | `CLOUDFLARE_ACCOUNT_ID` | Account ID | requis |
+| Variables | `SUPABASE_PROJECT_REF` | identifiant du projet | déjà dans `deploy.yml`, à remplir pour changer de compte |
+| Variables | `SUPABASE_KEY` | clé publishable (publique) | déjà dans `deploy.yml`, à remplir pour changer de compte |
+| Variables | `CLOUDFLARE_ACCOUNT_ID` | Account ID | déjà dans `deploy.yml`, à remplir pour changer de compte |
 | Variables | `SITE_URL` | adresse du site, pour les liens des e-mails | dès que l'adresse est connue |
 | Secrets | `RESEND_API_KEY` | clé [Resend](https://resend.com) | pour les e-mails |
 | Variables | `EMAIL_FROM` | `Twotwo <commandes@ton-domaine.fr>` | pour les e-mails |
