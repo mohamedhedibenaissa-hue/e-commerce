@@ -1,5 +1,5 @@
 import { html, trusted } from './html.js';
-// Dessin affiché tant qu'un produit n'a pas de photo. Les deux barres du logo signent chaque pièce.
+// Dessin affiché tant qu'un produit n'a pas de photo. Le V du logo signe chaque pièce.
 const TONES = [
   { bg: '#eef4fa', main: '#5b0f22', shade: '#430815', trim: '#b9d6ee', mark: '#ffffff' },
   { bg: '#d3e5f4', main: '#ffffff', shade: '#dfe6ee', trim: '#5b0f22', mark: '#5b0f22' },
@@ -8,7 +8,7 @@ const TONES = [
 ];
 const p = (fill, d) => `<path fill="${fill}" d="${d}"/>`;
 const line = (stroke, d, w = 4) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const mark = (c, x, y, h) => { const w = h * .3, s = h * .25; return p(c, `M${x + s} ${y}h${w}l${-s} ${h}h${-w}zM${x + s + w * 1.5} ${y}h${w}l${-s} ${h}h${-w}z`); };
+const mark = (c, x, y, h) => { const w = h * .34, s = h * .36; return p(c, `M${x} ${y}h${w}l${s * .72} ${h * .62}l${s * .72} ${-h * .62}h${w}l${-s - w * .22} ${h}h${-w * .98}z`); };
 const sole = t => p(t.trim, 'M46 306c14 6 34 8 60 8h226c16 0 24 8 22 20-2 13-12 20-28 20H78c-22 0-34-16-32-48z') + line(t.bg, 'M56 334h288', 3);
 const SHAPES = {
   tshirt: t => p(t.main, 'M150 98 82 128c-10 5-17 12-21 23l-23 62 50 22 22-38c3 40 2 104-2 160 60 12 124 12 184 0-4-56-5-120-2-160l22 38 50-22-23-62c-4-11-11-18-21-23l-68-30c-20 22-80 22-100 0z') + p(t.shade, 'M290 197c-6 44-2 104 2 160-22 4-46 7-70 8 42-50 60-104 68-168zM110 197l10-26 6 62-14 36c0-26 0-50-2-72z')

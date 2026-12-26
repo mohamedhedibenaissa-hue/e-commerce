@@ -23,7 +23,7 @@ const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
 let saved = [['Camille Exemple', 'new', 2, [2, 1]], ['Alex Exemple', 'new', 5, [5]], ['Noa Exemple', 'paid', 20, [7, 6]], ['Sacha Exemple', 'prepared', 27, [10]], ['Lou Exemple', 'shipped', 50, [4]], ['Charlie Exemple', 'delivered', 170, [11]]].map(([name, status, h, ids], n) => {
   const items = ids.map(id => list.find(p => p.id === id)), subtotal_cents = items.reduce((s, p) => s + p.price_cents, 0), shipping_cents = subtotal_cents >= 12000 ? 0 : 590;
   const steps = ['new', 'paid', 'prepared', 'shipped', 'delivered'];
-  return { id: `exemple-${n + 1}`, number: `AL-EXEMPLE${n + 1}`, status, name, email: 'client@exemple.fr', phone: '06 00 00 00 00', address: '1 rue de l’Exemple', address2: '', zip: '75000', city: 'Paris', note: '', created_at: ago(h), subtotal_cents, shipping_cents, total_cents: subtotal_cents + shipping_cents,
+  return { id: `exemple-${n + 1}`, number: `VL-EXEMPLE${n + 1}`, status, name, email: 'client@exemple.fr', phone: '06 00 00 00 00', address: '1 rue de l’Exemple', address2: '', zip: '75000', city: 'Paris', note: '', created_at: ago(h), subtotal_cents, shipping_cents, total_cents: subtotal_cents + shipping_cents,
     order_items: items.map(p => ({ name: p.name_fr, size: p.variants[0].size, delivery: p.delivery, lead_min_days: p.lead_min_days, lead_max_days: p.lead_max_days, price_cents: p.price_cents, qty: 1, variant_id: p.variants[0].id })),
     order_events: steps.slice(0, steps.indexOf(status) + 1).map((s, i) => ({ status: s, at: ago(h - i * h / 8) })) };
 });
@@ -40,7 +40,7 @@ export async function createOrder(b) {
   for (const { p, v, qty } of items) if (!p) fail('unavailable'); else if (p.delivery === 'express' && v.stock < qty) fail('out_of_stock', `${p.name_fr} (${v.size})`);
   for (const { p, v, qty } of items) if (p.delivery === 'express') v.stock -= qty;
   const subtotal_cents = items.reduce((n, i) => n + i.p.price_cents * i.qty, 0);
-  const o = { ...b, id: crypto.randomUUID(), number: `AL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, status: 'new', created_at: at(), subtotal_cents, total_cents: b.expected_total_cents, shipping_cents: b.expected_total_cents - subtotal_cents,
+  const o = { ...b, id: crypto.randomUUID(), number: `VL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, status: 'new', created_at: at(), subtotal_cents, total_cents: b.expected_total_cents, shipping_cents: b.expected_total_cents - subtotal_cents,
     order_items: items.map(({ p, v, qty }) => ({ name: p.name_fr, size: v.size, delivery: p.delivery, lead_min_days: p.lead_min_days, lead_max_days: p.lead_max_days, price_cents: p.price_cents, qty, variant_id: v.id })), order_events: [{ status: 'new', at: at() }] };
   saved.unshift(o);
   return { number: o.number, total_cents: o.total_cents };

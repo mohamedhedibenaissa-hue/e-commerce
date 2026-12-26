@@ -1,4 +1,4 @@
-/* Allant. Deux allures : bordeaux et lettres larges pour la livraison rapide, bleu glacier et lettres étroites pour le sur commande.
+/* Vlan. Deux allures : bordeaux et lettres larges pour la livraison rapide, bleu glacier et lettres étroites pour le sur commande.
    Règle de forme : les images et les bandeaux sont droits et se touchent, tout ce qui se clique est rond. */
 @font-face { font-family: "Mona Sans"; src: url(/font.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
 :root {
@@ -90,9 +90,9 @@ label { display: grid; gap: .35rem; font-weight: 600; align-content: start; }
 .when.express::before { background: var(--bordeaux); border-color: var(--bordeaux); }
 .when.on_order::before { background: var(--glacier); border-color: #5d8db8; }
 
-/* Logo : les deux l penchent, le mot s'étire */
+/* Logo : le l penche comme le V, le mot s'étire */
 .logo { display: inline-flex; font-size: 1.75rem; line-height: 1; font-weight: 800; font-stretch: 118%; letter-spacing: -.045em; transition: font-stretch .5s var(--ease); }
-.logo i { font-style: normal; transform: skewX(-14deg); margin-inline: .07em .04em; letter-spacing: -.01em; }
+.logo i { font-style: normal; transform: skewX(-9deg); margin-inline: .035em .065em; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .3rem clamp(1.2rem, 3vw, 2.6rem); min-height: var(--top); padding: .5rem var(--gut); background: var(--tone); color: var(--on); transition: background .45s, color .45s; view-transition-name: top; }
 .top a { padding-block: .6rem; text-decoration: none; }
 .top nav { flex: 1; display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 2.2vw, 2rem); font-weight: 600; }
@@ -252,7 +252,7 @@ footer nav { display: grid; justify-items: start; }
 footer nav a { padding-block: .4rem; }
 .withdraw { font-weight: 700; }
 .sign { display: block; color: var(--bordeaux); text-decoration: none; }
-.sign .logo { display: flex; justify-content: center; font-size: 26.5cqi; font-stretch: 125%; line-height: .8; letter-spacing: -.045em; margin-bottom: -.03em; }
+.sign .logo { display: flex; justify-content: center; font-size: 33cqi; font-stretch: 125%; line-height: .8; letter-spacing: -.045em; margin-bottom: -.03em; }
 
 /* Admin */
 [data-page=admin] { background: var(--frost); }
@@ -338,12 +338,12 @@ footer nav a { padding-block: .4rem; }
 .ask-box .actions { margin-top: 1.4rem; }
 .ask-box .btn { min-height: 3rem; padding-block: .7rem; }
 
-/* Mouvement : le mot Allant s'étire, puis le rideau se lève sur le titre qui prend son allure. */
+/* Mouvement : le mot Vlan s'étire, puis le rideau se lève sur le titre qui prend son allure. */
 .curtain { display: none; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .intro .curtain { display: grid; place-content: center; position: fixed; inset: 0; z-index: 10; background: var(--glacier); color: var(--bordeaux); pointer-events: none; animation: lift .7s .95s var(--ease) both; }
-  .curtain .logo { font-size: 21vw; letter-spacing: -.06em; animation: stretch .95s var(--ease) both; }
+  .curtain .logo { font-size: 27vw; letter-spacing: -.06em; animation: stretch .95s var(--ease) both; }
   @keyframes stretch { from { font-stretch: 75%; } to { font-stretch: 125%; } }
   @keyframes tighten { from { font-stretch: 125%; } to { font-stretch: 75%; } }
   @keyframes lift { to { translate: 0 -100%; } }

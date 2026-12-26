@@ -1,4 +1,4 @@
-const KEY = 'allant-cart';
+const KEY = 'vlan-cart';
 let lines = [];
 try { lines = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* panier illisible : on repart de zéro */ }
 const save = () => {
