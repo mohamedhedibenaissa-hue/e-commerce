@@ -1,0 +1,7 @@
+project_id = "twotwo"
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.request-withdrawal]
+verify_jwt = false
