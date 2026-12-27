@@ -15,6 +15,8 @@ E-mail : ${v('contact_email', 'e-mail', 'email')}<br>${L('Téléphone', 'Phone')
   const fees = html`<p>${s.shipping_cents == null ? fee : t('fee', { p: euros(s.shipping_cents) })} ${s.free_shipping_from_cents != null && t('feeFree', { p: euros(s.free_shipping_from_cents) })}</p>`;
   const translated = en && html`<p><em>This translation is provided for convenience. The French version prevails.</em></p>`;
 
+  const parcels = html`<p>${L('Dans « Suivi de colis », le numéro que vous saisissez est transmis à 17TRACK, qui affiche le résultat et peut déposer ses propres cookies.', 'In “Track a parcel”, the number you enter is sent to 17TRACK, which displays the result and may set its own cookies.')}</p>`;
+
   const pages = {
     mentions: [t('notice'), html`${h('Éditeur du site', 'Publisher')}${seller}<p>${L('Responsable de la publication', 'Publication manager')} : ${v('director', 'nom du responsable', 'name')}</p>
 ${h('Hébergement', 'Hosting')}<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com.<br>${L('Base de données et photos', 'Database and photos')} : Supabase, supabase.com.</p>
@@ -32,6 +34,7 @@ ${h('Qui les reçoit', 'Who receives them')}<p>${L('Le transporteur, et nos pres
 ${s.whatsapp && html`<p>${L('Si vous nous écrivez sur WhatsApp, votre numéro et vos messages passent aussi par ce service, exploité par WhatsApp Ireland (groupe Meta).', 'If you write to us on WhatsApp, your number and messages also go through that service, run by WhatsApp Ireland (Meta group).')}</p>`}
 ${h('Durée', 'How long')}<p>${L('Les données de commande sont gardées 3 ans après votre dernier achat, et les pièces comptables 10 ans.', 'Order data is kept for 3 years after your last purchase, and accounting records for 10 years.')}</p>
 ${h('Vos droits', 'Your rights')}<p>${L('Vous pouvez demander l’accès, la correction, l’effacement, la limitation ou la portabilité de vos données, ou vous opposer à leur usage, en écrivant à', 'You can ask to access, correct, erase, restrict or transfer your data, or object to its use, by writing to')} ${v('contact_email', 'e-mail', 'email')}. ${L('Vous pouvez aussi saisir la CNIL, cnil.fr.', 'You can also complain to the CNIL, cnil.fr.')}</p>
+${parcels}
 ${h('Cookies', 'Cookies')}<p>${L('Le site n’utilise ni publicité ni mesure d’audience. Votre navigateur garde seulement le panier et ce qui est nécessaire au fonctionnement du site, sans bandeau de consentement.', 'This site uses no advertising or analytics. Your browser only stores your cart and what the site needs to work, so there is no consent banner.')}</p>`],
 
     cgv: [t('cgv'), html`${translated}${!s.shop_open && html`<p><strong>${t('closed')}</strong></p>`}
@@ -63,7 +66,8 @@ ${contact && html`<p>${L('Une question ? Écrivez-nous sur', 'Any questions? Wri
 <p>${L('Hébergeur :', 'Host:')} Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>`];
     pages.donnees = [t('privacy'), html`<p>${L('Votre nom, votre e-mail, votre téléphone et votre adresse servent seulement à traiter votre demande. Le site ne les garde pas : ils partent dans votre message WhatsApp.', 'Your name, email, phone number and address are only used to handle your request. The site does not keep them: they go in your WhatsApp message.')}</p>
 ${contact && html`<p>${L('Pour les consulter, les corriger ou les faire effacer, écrivez-nous sur', 'To see, correct or erase them, write to us on')} ${contact}. ${L('Vous pouvez aussi vous adresser à la CNIL, cnil.fr.', 'You can also contact the CNIL, cnil.fr.')}</p>`}
-<p>${L('Il n’y a ni publicité ni suivi sur ce site.', 'There is no advertising or tracking on this site.')}</p>`];
+${parcels}
+<p>${L('Il n’y a ni publicité ni mesure d’audience sur ce site.', 'There is no advertising or analytics on this site.')}</p>`];
   }
   if (!Object.hasOwn(pages, arg)) return null;
   const [title, body] = pages[arg];

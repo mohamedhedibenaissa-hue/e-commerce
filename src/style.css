@@ -230,6 +230,18 @@ details > :last-child { padding-bottom: 1.3rem; }
 .doors .express { background: var(--noir); color: #fff; font-stretch: 120%; }
 .doors .on_order { background: var(--beige); font-stretch: 78%; }
 
+/* Suivi de colis */
+.track { padding-block: clamp(2.5rem, 7vw, 6rem); background: var(--ecru); }
+.track .wrap > * + * { margin-top: 1.2rem; }
+.track h1 { font-size: clamp(2.4rem, 8vw, 6rem); font-weight: 800; letter-spacing: -.045em; }
+.track form { max-width: 44rem; }
+.track form > div { display: flex; gap: .6rem; margin-block: .35rem .6rem; }
+.track input { flex: 1; min-width: 0; }
+.track .btn { flex: none; }
+.found { padding-block: 2.5rem 4rem; scroll-margin-top: var(--top); }
+.found h2 { margin-bottom: .5rem; overflow-wrap: anywhere; }
+.found iframe { display: block; width: 100%; margin-block: 1.2rem; border: 1px solid var(--line); background: #fff; }
+
 /* Commande */
 .checkout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; }
 .checkout > .fields { padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.5rem, 5vw, 5rem) 5rem var(--gut); width: 100%; max-width: 52rem; margin-left: auto; }
@@ -372,7 +384,7 @@ footer nav a { padding-block: .4rem; }
 @media (max-width: 860px) {
   .top { flex-wrap: wrap; justify-content: space-between; gap: 0; padding-block: .4rem 0; }
   :root { --top: 6.1rem; }
-  .top nav { order: 3; flex: 0 0 calc(100% + 2 * var(--gut)); flex-wrap: nowrap; gap: 1.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
+  .top nav { order: 3; flex: 0 0 calc(100% + 2 * var(--gut)); flex-wrap: nowrap; gap: 1.1rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
   .top nav a { flex: none; }
   .top nav { justify-content: safe center; }
   .allure > .switch legend { text-align: center; margin-bottom: .9rem; }

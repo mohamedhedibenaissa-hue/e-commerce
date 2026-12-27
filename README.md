@@ -63,6 +63,9 @@ Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouve
 - Les articles ne sont ni repris ni échangés, hors rétractation légale de 14 jours et garanties légales.
 - Prix, frais et stock sont recalculés par la base : le navigateur ne décide de rien.
 
+## Suivi de colis
+`/suivi` affiche le suivi de 17TRACK (gratuit, sans clé) dans un cadre, pour les transporteurs du monde entier. Si le cadre reste vide, un lien ouvre le même suivi sur leur site.
+
 ## Tests
 
     npm test
