@@ -49,8 +49,8 @@ jobs:
           for name in RESEND_API_KEY TURNSTILE_SECRET_KEY EMAIL_FROM SITE_URL; do
             if [ -n "${!name}" ]; then echo "$name=\"${!name}\"" >> "$RUNNER_TEMP/functions.env"; fi
           done
-          if [ -f "$RUNNER_TEMP/functions.env" ]; then npx --yes supabase@3.8.0 secrets set --env-file "$RUNNER_TEMP/functions.env"; fi
-          npx --yes supabase@3.8.0 functions deploy --use-api
+          if [ -f "$RUNNER_TEMP/functions.env" ]; then npx --yes supabase@3.8.0 secrets set --yes --env-file "$RUNNER_TEMP/functions.env"; fi
+          npx --yes supabase@3.8.0 functions deploy --yes --use-api
       # Seul l'administrateur a un compte, créé depuis Supabase : personne ne peut s'inscrire par l'API publique.
       - name: Inscriptions fermées
         if: env.SANS_BASE == ''
