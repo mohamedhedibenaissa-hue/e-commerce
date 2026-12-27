@@ -11,7 +11,7 @@ export function legal({ data: { settings: s }, arg }) {
   const seller = html`<p>${v('legal_name', 'nom ou raison sociale', 'business name')}${s.legal_form && `, ${s.legal_form}`}<br>${v('address', 'adresse', 'address')}<br>SIRET : ${v('siret', 'numéro SIRET', 'SIRET number')}<br>${L('TVA', 'VAT')} : ${v('vat', 'numéro de TVA ou mention d’exonération', 'VAT number or exemption')}<br>
 E-mail : ${v('contact_email', 'e-mail', 'email')}<br>${L('Téléphone', 'Phone')} : ${v('phone', 'téléphone', 'phone')}</p>`;
   const fee = s.shipping_cents == null ? v('shipping_cents', 'frais de livraison', 'delivery fee') : euros(s.shipping_cents);
-  const withdraw = NO_BASE ? t('withdrawTitle') : html`<a href="${link('/retractation')}">${t('withdraw')}</a>`;
+  const withdraw = html`<a href="${link('/retractation')}">${t('withdraw')}</a>`;
   const free = s.free_shipping_from_cents != null && html` ${L('La livraison est offerte à partir de', 'Delivery is free from')} ${euros(s.free_shipping_from_cents)}.`;
   const translated = en && html`<p><em>This translation is provided for convenience. The French version prevails.</em></p>`;
 
@@ -47,12 +47,29 @@ ${h('8. Garanties légales', '8. Legal guarantees')}<p>${L('Indépendamment de t
 ${h('9. Réclamations et médiation', '9. Complaints and mediation')}<p>${L('Écrivez-nous d’abord à', 'First write to us at')} ${v('contact_email', 'e-mail', 'email')}. ${L('Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation :', 'If this does not resolve the issue, you can contact the consumer mediator free of charge:')} <span class="text">${v('mediator', 'nom, adresse et site du médiateur', 'mediator name, address and website')}</span></p>
 ${h('10. Droit applicable', '10. Governing law')}<p>${L('Ces conditions relèvent du droit français. À défaut d’accord, les tribunaux compétents sont ceux désignés par la loi.', 'These terms are governed by French law. Failing agreement, the courts designated by law have jurisdiction.')}</p>`],
   };
-  // Sans base, le site ne vend rien et ne reçoit aucune donnée : pas de vendeur à présenter ni de conditions de vente.
+  // Sans base, le site ne vend rien et ne reçoit aucune donnée : les pages décrivent un catalogue avec envoi du panier sur WhatsApp.
   if (NO_BASE) {
-    delete pages.cgv;
-    pages.mentions = [t('notice'), html`${h('Hébergement', 'Hosting')}<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>`];
-    pages.donnees = [t('privacy'), html`<p>${L('Ce site ne vous demande aucune information. Votre panier reste dans votre navigateur. Il n’y a ni publicité ni mesure d’audience. L’hébergeur, Cloudflare, traite les données techniques de connexion, comme l’adresse IP, pour afficher et protéger le site.', 'This site does not ask you for any information. Your cart stays in your browser. There is no advertising or analytics. The host, Cloudflare, processes technical connection data, such as your IP address, to deliver and protect the site.')}</p>
-${s.whatsapp && html`<p>${L('Si vous nous écrivez sur WhatsApp, nous recevons votre numéro et vos messages. Ils passent par ce service, exploité par WhatsApp Ireland (groupe Meta).', 'If you write to us on WhatsApp, we receive your number and messages. They go through that service, run by WhatsApp Ireland (Meta group).')}</p>`}`];
+    const contact = s.whatsapp && html`<a href="https://wa.me/${s.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`;
+    const fees = html`<p>${L('Livraison en France métropolitaine.', 'Delivery to mainland France.')} ${L('Frais par envoi :', 'Fee per delivery:')} ${fee}.${free}</p>`;
+    pages.cgv = [t('siteTerms'), html`${translated}
+${h('Le catalogue', 'The catalogue')}<p>${L('Twotwo présente des vêtements, des sneakers et des accessoires. Les prix sont en euros, hors livraison.', 'Twotwo presents clothing, sneakers and accessories. Prices are in euros, excluding delivery.')}</p>
+${h('Le panier', 'The cart')}<p>${L('Choisissez vos articles et vos tailles, puis envoyez votre panier sur WhatsApp. Le message est déjà écrit, et nous vous répondons dans la conversation.', 'Choose your items and sizes, then send your cart on WhatsApp. The message is already written, and we reply in the conversation.')}</p>
+<p>${L('Les commandes ne sont pas encore ouvertes : le site n’enregistre aucune commande, ne réserve aucun article et ne demande aucun paiement.', 'Ordering is not open yet: the site does not record orders, reserve items or ask for payment.')}</p>
+${h('Livraison', 'Delivery')}${fees}<p><a href="${link('/infos/livraison')}">${t('ship')}</a></p>
+${contact && html`${h('Contact', 'Contact')}<p>${L('Pour toute question, écrivez-nous sur', 'For any question, write to us on')} ${contact}.</p>`}`];
+    pages.livraison = [t('ship'), html`${h('Zone et frais', 'Area and fees')}${fees}
+${h('Délais', 'Lead times')}<p><strong>${L('Livraison rapide :', 'Fast delivery:')}</strong> ${L('en 24 à 48 h, jours ouvrés.', 'within 24 to 48 h, on working days.')}</p>
+<p><strong>${L('Sur commande :', 'Made to order:')}</strong> ${L('le délai en jours figure sur chaque fiche.', 'the lead time in days is shown on each product page.')}</p>
+<p>${L('Si un panier mélange les deux délais, tout part ensemble, quand les articles sur commande sont prêts.', 'If a cart mixes both lead times, everything ships together once the made-to-order items are ready.')}</p>
+${h('Retours', 'Returns')}<p>${t('returnsText')}</p>
+${contact && html`<p>${L('Une question ? Écrivez-nous sur', 'Any questions? Write to us on')} ${contact}.</p>`}`];
+    pages.mentions = [t('notice'), html`${contact && html`${h('Contact', 'Contact')}<p>${contact}</p>`}
+${h('Hébergement', 'Hosting')}<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>
+${h('Propriété intellectuelle', 'Intellectual property')}<p>${L('Les marques citées appartiennent à leurs propriétaires.', 'Brands mentioned belong to their owners.')}</p>`];
+    pages.donnees = [t('privacy'), html`${h('Sur le site', 'On this site')}<p>${L('Ce site ne vous demande aucune information. Votre panier reste dans votre navigateur. Il n’y a ni publicité ni mesure d’audience, donc pas de bandeau de consentement.', 'This site does not ask you for any information. Your cart stays in your browser. There is no advertising or analytics, so there is no consent banner.')}</p>
+<p>${L('L’hébergeur, Cloudflare, traite les données techniques de connexion, comme l’adresse IP, pour afficher et protéger le site.', 'The host, Cloudflare, processes technical connection data, such as your IP address, to deliver and protect the site.')}</p>
+${contact && html`${h('Sur WhatsApp', 'On WhatsApp')}<p>${L('Si vous nous écrivez, nous recevons votre numéro et vos messages, pour vous répondre. Ils passent par ce service, exploité par WhatsApp Ireland (groupe Meta).', 'If you write to us, we receive your number and messages, in order to reply. They go through that service, run by WhatsApp Ireland (Meta group).')}</p>
+${h('Vos droits', 'Your rights')}<p>${L('Vous pouvez demander à consulter, corriger ou effacer vos données, en nous écrivant sur', 'You can ask to see, correct or erase your data by writing to us on')} ${contact}. ${L('Vous pouvez aussi saisir la CNIL, cnil.fr.', 'You can also complain to the CNIL, cnil.fr.')}</p>`}`];
   }
   if (!Object.hasOwn(pages, arg)) return null;
   const [title, body] = pages[arg];
