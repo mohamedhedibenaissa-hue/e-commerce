@@ -52,24 +52,20 @@ ${h('10. Droit applicable', '10. Governing law')}<p>${L('Ces conditions relèven
     const contact = s.whatsapp && html`<a href="https://wa.me/${s.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`;
     const fees = html`<p>${L('Livraison en France métropolitaine.', 'Delivery to mainland France.')} ${L('Frais par envoi :', 'Fee per delivery:')} ${fee}.${free}</p>`;
     pages.cgv = [t('siteTerms'), html`${translated}
-${h('Le catalogue', 'The catalogue')}<p>${L('Twotwo présente des vêtements, des sneakers et des accessoires. Les prix sont en euros, hors livraison.', 'Twotwo presents clothing, sneakers and accessories. Prices are in euros, excluding delivery.')}</p>
-${h('Le panier', 'The cart')}<p>${L('Choisissez vos articles et vos tailles, puis envoyez votre panier sur WhatsApp. Le message est déjà écrit, et nous vous répondons dans la conversation.', 'Choose your items and sizes, then send your cart on WhatsApp. The message is already written, and we reply in the conversation.')}</p>
-<p>${L('Les commandes ne sont pas encore ouvertes : le site n’enregistre aucune commande, ne réserve aucun article et ne demande aucun paiement.', 'Ordering is not open yet: the site does not record orders, reserve items or ask for payment.')}</p>
-${h('Livraison', 'Delivery')}${fees}<p><a href="${link('/infos/livraison')}">${t('ship')}</a></p>
-${contact && html`${h('Contact', 'Contact')}<p>${L('Pour toute question, écrivez-nous sur', 'For any question, write to us on')} ${contact}.</p>`}`];
+<p>${L('Choisissez vos articles, remplissez vos coordonnées, puis envoyez votre panier sur WhatsApp. Nous vous répondons dans la conversation.', 'Choose your items, fill in your details, then send your cart on WhatsApp. We reply in the conversation.')}</p>
+<p>${L('Envoyer un panier n’est pas encore une commande : rien n’est réservé et le site ne demande aucun paiement.', 'Sending a cart is not an order yet: nothing is reserved and the site does not ask for payment.')}</p>
+${fees}`];
     pages.livraison = [t('ship'), html`${h('Zone et frais', 'Area and fees')}${fees}
 ${h('Délais', 'Lead times')}<p><strong>${L('Livraison rapide :', 'Fast delivery:')}</strong> ${L('en 24 à 48 h, jours ouvrés.', 'within 24 to 48 h, on working days.')}</p>
 <p><strong>${L('Sur commande :', 'Made to order:')}</strong> ${L('le délai en jours figure sur chaque fiche.', 'the lead time in days is shown on each product page.')}</p>
 <p>${L('Si un panier mélange les deux délais, tout part ensemble, quand les articles sur commande sont prêts.', 'If a cart mixes both lead times, everything ships together once the made-to-order items are ready.')}</p>
 ${h('Retours', 'Returns')}<p>${t('returnsText')}</p>
 ${contact && html`<p>${L('Une question ? Écrivez-nous sur', 'Any questions? Write to us on')} ${contact}.</p>`}`];
-    pages.mentions = [t('notice'), html`${contact && html`${h('Contact', 'Contact')}<p>${contact}</p>`}
-${h('Hébergement', 'Hosting')}<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>
-${h('Propriété intellectuelle', 'Intellectual property')}<p>${L('Les marques citées appartiennent à leurs propriétaires.', 'Brands mentioned belong to their owners.')}</p>`];
-    pages.donnees = [t('privacy'), html`${h('Sur le site', 'On this site')}<p>${L('Ce site ne vous demande aucune information. Votre panier reste dans votre navigateur. Il n’y a ni publicité ni mesure d’audience, donc pas de bandeau de consentement.', 'This site does not ask you for any information. Your cart stays in your browser. There is no advertising or analytics, so there is no consent banner.')}</p>
-<p>${L('L’hébergeur, Cloudflare, traite les données techniques de connexion, comme l’adresse IP, pour afficher et protéger le site.', 'The host, Cloudflare, processes technical connection data, such as your IP address, to deliver and protect the site.')}</p>
-${contact && html`${h('Sur WhatsApp', 'On WhatsApp')}<p>${L('Si vous nous écrivez, nous recevons votre numéro et vos messages, pour vous répondre. Ils passent par ce service, exploité par WhatsApp Ireland (groupe Meta).', 'If you write to us, we receive your number and messages, in order to reply. They go through that service, run by WhatsApp Ireland (Meta group).')}</p>
-${h('Vos droits', 'Your rights')}<p>${L('Vous pouvez demander à consulter, corriger ou effacer vos données, en nous écrivant sur', 'You can ask to see, correct or erase your data by writing to us on')} ${contact}. ${L('Vous pouvez aussi saisir la CNIL, cnil.fr.', 'You can also complain to the CNIL, cnil.fr.')}</p>`}`];
+    pages.mentions = [t('notice'), html`${contact && html`<p>${L('Contact :', 'Contact:')} ${contact}</p>`}
+<p>${L('Hébergeur :', 'Host:')} Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>`];
+    pages.donnees = [t('privacy'), html`<p>${L('Votre nom, votre e-mail, votre téléphone et votre adresse servent seulement à traiter votre demande. Le site ne les garde pas : ils partent dans votre message WhatsApp.', 'Your name, email, phone number and address are only used to handle your request. The site does not keep them: they go in your WhatsApp message.')}</p>
+${contact && html`<p>${L('Pour les consulter, les corriger ou les faire effacer, écrivez-nous sur', 'To see, correct or erase them, write to us on')} ${contact}. ${L('Vous pouvez aussi vous adresser à la CNIL, cnil.fr.', 'You can also contact the CNIL, cnil.fr.')}</p>`}
+<p>${L('Il n’y a ni publicité ni suivi sur ce site.', 'There is no advertising or tracking on this site.')}</p>`];
   }
   if (!Object.hasOwn(pages, arg)) return null;
   const [title, body] = pages[arg];

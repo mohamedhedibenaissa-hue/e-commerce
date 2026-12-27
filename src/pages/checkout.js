@@ -50,27 +50,42 @@ ${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('s
 
 export function form({ data, go }) {
   const picked = cart.read(data);
-  if (selecting(data.settings) && picked.items.length) return { title: t('pick'), body: html`<div class="wrap page narrow"><h1>${t('pick')}</h1><div class="summary"></div><a class="btn" target="_blank" rel="noopener">${t('pickSend')}</a></div>`,
+  const email = field('email', html`type="email" autocomplete="email" maxlength="200" required`), phone = field('phone', html`type="tel" autocomplete="tel" maxlength="30" pattern="${PHONE}" required`);
+  const where = html`<h2>${t('where')}</h2><p class="hint">${t('metro')}</p>
+${field('address', html`autocomplete="address-line1" maxlength="200" required`)}${field('address2', html`autocomplete="address-line2" maxlength="200"`)}
+<div class="two">${field('zip', html`autocomplete="postal-code" inputmode="numeric" pattern="(?!9[78])[0-9]{5}" maxlength="5" title="${t('metro')}" required`)}${field('city', html`autocomplete="address-level2" maxlength="100" required`)}</div>
+<label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>`;
+  if (selecting(data.settings) && picked.items.length) return { title: t('pick'), body: html`<form class="checkout"><div class="fields"><h1>${t('pick')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
+<div class="two">${field('first', html`autocomplete="given-name" maxlength="60" required`)}${field('last', html`autocomplete="family-name" maxlength="60" required`)}</div>
+<div class="two">${email}${phone}</div>
+${where}</div>
+<aside id="recap"><h2>${t('pickRecap')}</h2><div class="summary"></div><button class="btn wide">${t('pickSend')}</button><p class="hint">${t('pickPrivacy')} <a href="${link('/infos/donnees')}">${t('privacy')}</a></p></aside></form>`,
     mount(root) {
-      const box = root.querySelector('.summary');
+      const f = root.querySelector('form'), box = root.querySelector('.summary');
+      let shown = picked, settings = data.settings;
+      explainFields(f);
       const draw = async () => {
         const now = await catalogue(), c = cart.read(now);
         if (!box.isConnected) return removeEventListener('cart', draw);
         if (!c.items.length) return go(link('/commande'), { replace: true });
-        box.innerHTML = summary(c); root.querySelector('.btn').href = selectionUrl(c, now.settings);
+        shown = c; settings = now.settings; box.innerHTML = summary(c);
+        root.querySelector('.recap-link').textContent = t('recapLink', { n: count(c.count), p: euros(c.total) });
       };
       addEventListener('cart', draw); draw();
+      // Rien n'est enregistré : les coordonnées ne vont que dans le message. Le panier reste, au cas où le message n'est pas envoyé.
+      f.addEventListener('submit', e => {
+        e.preventDefault();
+        const url = selectionUrl(shown, settings, Object.fromEntries(new FormData(f))), tab = window.open(url, '_blank');
+        if (tab) tab.opener = null; else location.assign(url);
+      });
     } };
   if (!data.settings.shop_open && !selecting(data.settings)) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('closed')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
   const empty = t(selecting(data.settings) ? 'pick' : 'checkout');
   if (!picked.items.length) return { title: empty, body: html`<div class="wrap page empty"><h1>${empty}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
   return { title: t('checkout'), body: html`<form class="checkout"><div class="fields"><h1>${t('checkout')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
 ${field('name', html`autocomplete="name" maxlength="120" required`)}
-<div class="two">${field('email', html`type="email" autocomplete="email" maxlength="200" required`)}${field('phone', html`type="tel" autocomplete="tel" maxlength="30" pattern="${PHONE}" required`)}</div>
-<h2>${t('where')}</h2><p class="hint">${t('metro')}</p>
-${field('address', html`autocomplete="address-line1" maxlength="200" required`)}${field('address2', html`autocomplete="address-line2" maxlength="200"`)}
-<div class="two">${field('zip', html`autocomplete="postal-code" inputmode="numeric" pattern="(?!9[78])[0-9]{5}" maxlength="5" title="${t('metro')}" required`)}${field('city', html`autocomplete="address-level2" maxlength="100" required`)}</div>
-<label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+<div class="two">${email}${phone}</div>
+${where}
 <h2>${t('payTitle')}</h2><p>${t(data.settings.whatsapp ? 'waNote' : 'payNote')}</p></div>
 <aside id="recap"><h2>${t('recap')}</h2><div class="summary"></div>${trap}
 <label class="check"><input type="checkbox" aria-describedby="e-accept" required><span>${t('accept')} <a href="${link('/infos/cgv')}" target="_blank">${t('terms')}</a><small class="wrong" id="e-accept"></small></span></label>
