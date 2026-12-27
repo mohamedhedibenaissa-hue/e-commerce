@@ -2,6 +2,13 @@ import { i18n, t, tr, euros } from './i18n.js';
 
 /** Boutique fermée mais WhatsApp renseigné : le client peut envoyer son panier, sans passer de commande. */
 export const selecting = s => !s.shop_open && !!s.whatsapp;
+/** Simple vitrine : pas encore de vendeur déclaré ni de vente. Les textes de vente et de rétractation s'affichent dès que le SIRET est rempli. */
+export const showcase = s => !s.shop_open && !s.siret;
+/** Délai « Sur commande » annoncé pour tout le site : du plus court au plus long, 10 à 15 jours sans article. */
+export const lead = products => {
+  const list = products.filter(p => p.delivery === 'on_order');
+  return list.length ? { a: Math.min(...list.map(p => p.lead_min_days)), b: Math.max(...list.map(p => p.lead_max_days)) } : { a: 10, b: 15 };
+};
 /** Pays livrés : l'Union européenne, la France en premier. */
 export const countries = () => {
   const names = new Intl.DisplayNames([i18n.lang], { type: 'region' });
