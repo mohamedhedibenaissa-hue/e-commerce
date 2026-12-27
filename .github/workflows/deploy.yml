@@ -62,7 +62,6 @@ jobs:
       VITE_SUPABASE_URL: https://${{ vars.SUPABASE_PROJECT_REF || 'foytpgxbpdtlfjitgwsx' }}.supabase.co
       VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY || 'sb_publishable_z-LtcJr_f6ewE9XKEpP2nw_ilYzfzYY' }}
       VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
-      VITE_WHATSAPP: ${{ vars.WHATSAPP }}
     steps:
       - name: Vérifier la configuration
         run: |
