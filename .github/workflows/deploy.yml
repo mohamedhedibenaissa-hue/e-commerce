@@ -9,7 +9,7 @@ concurrency:
 
 # 'oui' : le site est publié sans base de données, avec le catalogue de src/articles.js. Vide : publication complète avec Supabase.
 env:
-  SANS_BASE: 'oui'
+  SANS_BASE: ''
 
 jobs:
   test:
@@ -42,7 +42,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://twotwo-27w.pages.dev' }}
         run: |
           npx --yes supabase@3.8.0 link "$PROJECT_REF"
           npx --yes supabase@3.8.0 db push --remote --yes
@@ -51,6 +51,12 @@ jobs:
           done
           if [ -f "$RUNNER_TEMP/functions.env" ]; then npx --yes supabase@3.8.0 secrets set --env-file "$RUNNER_TEMP/functions.env"; fi
           npx --yes supabase@3.8.0 functions deploy --use-api
+      # Seul l'administrateur a un compte, créé depuis Supabase : personne ne peut s'inscrire par l'API publique.
+      - name: Inscriptions fermées
+        if: env.SANS_BASE == ''
+        run: |
+          curl -sS --fail-with-body -o /dev/null -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d '{"disable_signup": true}'
 
   # Après la base : le site publié ne doit jamais attendre une colonne qui n'existe pas encore.
   site:
