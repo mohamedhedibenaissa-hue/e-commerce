@@ -47,6 +47,13 @@ ${h('8. Garanties légales', '8. Legal guarantees')}<p>${L('Indépendamment de t
 ${h('9. Réclamations et médiation', '9. Complaints and mediation')}<p>${L('Écrivez-nous d’abord à', 'First write to us at')} ${v('contact_email', 'e-mail', 'email')}. ${L('Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation :', 'If this does not resolve the issue, you can contact the consumer mediator free of charge:')} <span class="text">${v('mediator', 'nom, adresse et site du médiateur', 'mediator name, address and website')}</span></p>
 ${h('10. Droit applicable', '10. Governing law')}<p>${L('Ces conditions relèvent du droit français. À défaut d’accord, les tribunaux compétents sont ceux désignés par la loi.', 'These terms are governed by French law. Failing agreement, the courts designated by law have jurisdiction.')}</p>`],
   };
+  // Sans base, le site ne vend rien et ne reçoit aucune donnée : pas de vendeur à présenter ni de conditions de vente.
+  if (NO_BASE) {
+    delete pages.cgv;
+    pages.mentions = [t('notice'), html`${h('Hébergement', 'Hosting')}<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>`];
+    pages.donnees = [t('privacy'), html`<p>${L('Ce site ne vous demande aucune information. Votre panier reste dans votre navigateur. Il n’y a ni publicité ni mesure d’audience. L’hébergeur, Cloudflare, traite les données techniques de connexion, comme l’adresse IP, pour afficher et protéger le site.', 'This site does not ask you for any information. Your cart stays in your browser. There is no advertising or analytics. The host, Cloudflare, processes technical connection data, such as your IP address, to deliver and protect the site.')}</p>
+${s.whatsapp && html`<p>${L('Si vous nous écrivez sur WhatsApp, nous recevons votre numéro et vos messages. Ils passent par ce service, exploité par WhatsApp Ireland (groupe Meta).', 'If you write to us on WhatsApp, we receive your number and messages. They go through that service, run by WhatsApp Ireland (Meta group).')}</p>`}`];
+  }
   if (!Object.hasOwn(pages, arg)) return null;
   const [title, body] = pages[arg];
   return { title, body: html`<div class="wrap page narrow legal"><h1>${title}</h1>${body}</div>` };
