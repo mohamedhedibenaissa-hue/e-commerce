@@ -2,7 +2,7 @@ import { html } from './html.js';
 import { i18n, t, tr, link, euros, problem } from './i18n.js';
 import { api, catalogue, DEMO, NO_BASE } from './api/index.js';
 import { cart } from './cart.js';
-import { selecting } from './selection.js';
+import { selecting, showcase, lead } from './selection.js';
 import * as shop from './pages/shop.js';
 import * as checkout from './pages/checkout.js';
 import { legal } from './pages/legal.js';
@@ -13,12 +13,12 @@ let current = 0, frame = '';
 
 const routes = [
   [/^\/$/, shop.home], [/^\/boutique$/, shop.list], [/^\/article\/([a-z0-9-]+)$/, shop.product],
-  [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, NO_BASE ? () => null : checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal],
+  [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal],
 ];
 const lost = () => ({ title: t('lost'), body: html`<div class="wrap page empty"><h1>${t('lost')}</h1><p>${t('lostText')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` });
 
 function layout(data, path) {
-  const other = i18n.lang === 'en' ? 'fr' : 'en';
+  const vitrine = showcase(data.settings), other = i18n.lang === 'en' ? 'fr' : 'en';
   const swap = (other === 'en' ? '/en' : '') + (path === '/' && other === 'en' ? '' : path) + location.search;
   return html`<a class="skip" href="#main">${t('skip')}</a>
 ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
@@ -27,8 +27,8 @@ ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
 <div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}" aria-label="${other === 'en' ? 'English' : 'Français'}"><span class="long">${other === 'en' ? 'English' : 'Français'}</span><span class="short">${other.toUpperCase()}</span></a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></header>
 <main id="main" tabindex="-1"></main>
 <footer><div class="wrap"><p class="big">${t('footer')}</p>
-<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t(NO_BASE ? 'shipping' : 'ship')}</a><a href="${link('/infos/cgv')}">${t(NO_BASE ? 'siteTerms' : 'cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!NO_BASE && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
-<p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}${NO_BASE && data.settings.whatsapp && html`<a href="https://wa.me/${data.settings.whatsapp}" target="_blank" rel="noopener">${t('contact')}</a>`}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
+<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t(vitrine ? 'shipping' : 'ship')}</a><a href="${link('/infos/cgv')}">${t(vitrine ? 'siteTerms' : 'cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!vitrine && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
+<p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}${vitrine && data.settings.whatsapp && html`<a href="https://wa.me/${data.settings.whatsapp}" target="_blank" rel="noopener">${t('contact')}</a>`}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
 <dialog class="sheet" id="drawer" aria-label="${t('cart')}"></dialog>`;
 }
 
@@ -47,8 +47,8 @@ ${c.items.length ? html`<ul class="lines" tabindex="-1">${c.items.map(({ p, v, q
 <p>${t('size')} ${v.size}</p><p class="when ${p.delivery}">${shop.delay(p)}</p>
 <div class="stepper"><button data-key="less-${v.id}" data-set="${v.id}" data-qty="${qty - 1}" aria-label="${t('less')}">−</button><span aria-label="${t('qty')}">${qty}</span><button data-key="plus-${v.id}" data-set="${v.id}" data-qty="${qty + 1}" aria-label="${t('plus')}"${qty >= max ? html` disabled` : ''}>+</button></div></div>
 <strong>${euros(p.price_cents * qty)}</strong></li>`)}</ul>
-<div class="sum">${c.toFree && html`<div class="free"><p>${c.toFree.left ? t(pick ? 'pickToFree' : 'toFree', { p: euros(c.toFree.left) }) : t(pick ? 'pickIsFree' : 'isFree')}</p><i style="--part:${c.toFree.part}%"></i></div>`}${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><strong>${euros(c.subtotal)}</strong></p><a class="btn wide" href="${link('/commande')}">${t(pick ? 'pickGo' : 'checkout')}</a></div>`
-    : html`<p class="big">${t('cartEmpty')}</p><div class="doors"><a class="express" href="${link('/boutique')}?delai=express">${t('express')}<small>${t('hours')}</small></a><a class="on_order" href="${link('/boutique')}?delai=on_order">${t('on_order')}<small>${pick ? t('days', { a: 10, b: 15 }) : t('orderShort')}</small></a></div>`}</div>`;
+<div class="sum">${c.toFree && html`<div class="free"><p>${c.toFree.left ? t('toFree', { p: euros(c.toFree.left) }) : t('isFree')}</p><i style="--part:${c.toFree.part}%"></i></div>`}${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><strong>${euros(c.subtotal)}</strong></p><a class="btn wide" href="${link('/commande')}">${t(pick ? 'pickGo' : 'checkout')}</a></div>`
+    : html`<p class="big">${t('cartEmpty')}</p><div class="doors"><a class="express" href="${link('/boutique')}?delai=express">${t('express')}<small>${t('hours')}</small></a><a class="on_order" href="${link('/boutique')}?delai=on_order">${t('on_order')}<small>${t('days', lead(data.products))}</small></a></div>`}</div>`;
   box.querySelector('.lines')?.scrollTo(0, scrolled);
   if (box.open && focus) (box.querySelector(`[data-key="${focus}"]:not(:disabled)`) || box.querySelector('[data-close]')).focus();
 }
@@ -81,7 +81,7 @@ async function render({ scroll = 0, animate = true } = {}) {
   const swap = () => {
     document.documentElement.lang = i18n.lang;
     document.title = view.title ? `${view.title} · Twotwo` : 'Twotwo';
-    const key = i18n.lang + data.settings.contact_email;
+    const key = i18n.lang + data.settings.contact_email + showcase(data.settings);
     if (frame !== key || !document.getElementById('main')) { app.innerHTML = layout(data, path); frame = key; }
     else document.querySelector('.tools a').href = (en ? '' : '/en') + (path === '/' && !en ? '' : path) + location.search;
     document.getElementById('drawer').close();

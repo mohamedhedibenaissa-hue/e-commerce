@@ -5,7 +5,7 @@ import { requestWithdrawal } from '../supabase/functions/request-withdrawal/hand
 
 const realFetch = globalThis.fetch;
 const vars = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'ey.x', RESEND_API_KEY: 'r', EMAIL_FROM: 'Twotwo <a@example.com>', SITE_URL: 'https://site.example/' };
-const saved = { number: 'TT-1', created: true, lang: 'fr', email: 'c@example.com', name: '<img src=x>', phone: '06', address: 'rue', zip: '75001', city: 'Paris', note: '',
+const saved = { number: 'TT-1', created: true, lang: 'fr', email: 'c@example.com', name: '<img src=x>', phone: '06', address: 'rue', zip: '75001', city: 'Paris', country: 'FR', relay: '', note: '',
   shipping_cents: 500, total_cents: 4500, items: [{ name: 'Polo', size: 'M', qty: 1, price_cents: 4000, delivery: 'express' }] };
 let calls, replies;
 beforeEach(() => {
@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 afterEach(() => { globalThis.fetch = realFetch; });
 
-const valid = { client_key: '00000000-0000-4000-8000-000000000000', lang: 'fr', name: 'Client', email: 'c@example.com', phone: '06 00 00 00 00', address: '1 rue', zip: '75001', city: 'Paris',
+const valid = { client_key: '00000000-0000-4000-8000-000000000000', lang: 'fr', name: 'Client', email: 'c@example.com', phone: '06 00 00 00 00', address: '1 rue', zip: '75001', city: 'Paris', country: 'FR',
   expected_total_cents: 4500, items: [{ variant_id: 1, qty: 1 }] };
 const send = async (body, env = vars) => {
   const r = await createOrder(new Request('http://f', { method: 'POST', body: JSON.stringify(body) }), k => env[k]);
@@ -34,8 +34,14 @@ test('une commande valide envoie un e-mail au client et un à la boutique', asyn
   assert.ok(mails().some(m => m.html.includes('https://site.example/retractation')));
 });
 
+test('hors de France, l’e-mail indique le pays et le point relais, sans promettre le délai français', async () => {
+  replies.place_order = [200, { ...saved, country: 'BE', zip: '1000', city: 'Bruxelles', relay: 'Relais du centre' }];
+  assert.equal((await send({ ...valid, country: 'BE', zip: '1000' }))[0], 200);
+  assert.ok(mails().every(m => m.html.includes('1000 Bruxelles, Belgique') && m.html.includes('Relais du centre') && !m.html.includes('jours ouvrés')));
+});
+
 test('les saisies invalides sont refusées avant la base', async () => {
-  for (const bad of [{ email: 'x' }, { zip: '97400' }, { zip: 'ABCDE' }, { phone: 'abc' }, { items: [] }, { items: [{ variant_id: 1, qty: 99 }] }, { name: ' ' }, { client_key: 'x' }, { website: 'spam' }])
+  for (const bad of [{ email: 'x' }, { zip: '97400' }, { zip: 'ABCDE' }, { country: 'CH' }, { country: '' }, { country: 'BE', zip: '!' }, { phone: 'abc' }, { items: [] }, { items: [{ variant_id: 1, qty: 99 }] }, { name: ' ' }, { client_key: 'x' }, { website: 'spam' }])
     assert.equal((await send({ ...valid, ...bad }))[0], 400, JSON.stringify(bad));
   assert.equal(calls.length, 0);
 });

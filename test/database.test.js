@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
+import { whatsapp } from '../src/articles.js';
 
 const ADMIN = '00000000-0000-0000-0000-000000000001', OTHER = '00000000-0000-0000-0000-000000000002';
 const dir = new URL('../supabase/migrations/', import.meta.url);
@@ -81,6 +82,23 @@ test('sur commande : pas de limite de stock, et port offert au-delà du seuil', 
   const v = await variant(await save(product({ delivery: 'on_order', variants: [{ size: 'M', stock: 0 }] })));
   const o = await place(order(v.id, { items: [{ variant_id: v.id, qty: 3 }], expected_total_cents: 12000 }));
   assert.deepEqual([o.shipping_cents, o.items[0].lead_max_days], [0, 20]);
+});
+
+test('Europe : pays et point relais gardés, port jamais offert, pays hors zone refusé', async () => {
+  const v = await variant(await save(product({ delivery: 'on_order' })));
+  const items = [{ variant_id: v.id, qty: 3 }];
+  const o = await place(order(v.id, { items, country: 'BE', zip: '1000', relay: 'Relais du centre', expected_total_cents: 12500 }));
+  assert.deepEqual([o.shipping_cents, o.country, o.relay], [500, 'BE', 'Relais du centre']);
+  await assert.rejects(place(order(v.id, { items, country: 'BE', expected_total_cents: 12000 })), /price_changed/);
+  await assert.rejects(place(order(v.id, { country: 'CH' })), /country_check/);
+});
+
+test('une base neuve reprend les réglages du site sans base, boutique fermée', async () => {
+  const fresh = new PGlite();
+  await fresh.exec(readFileSync(new URL('stub.sql', import.meta.url), 'utf8'));
+  for (const f of readdirSync(dir).sort()) await fresh.exec(readFileSync(new URL(f, dir), 'utf8'));
+  const { rows: [s] } = await fresh.query('select shop_open, shipping_cents, free_shipping_from_cents, whatsapp, siret from settings');
+  assert.deepEqual(s, { shop_open: false, shipping_cents: 1000, free_shipping_from_cents: 10000, whatsapp, siret: '' });
 });
 
 test('boutique fermée et limite par adresse e-mail', async () => {

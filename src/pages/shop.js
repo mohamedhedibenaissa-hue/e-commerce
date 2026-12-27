@@ -1,12 +1,11 @@
 import { html } from '../html.js';
 import { t, tr, link, euros, count } from '../i18n.js';
-import { api, NO_BASE } from '../api/index.js';
+import { api } from '../api/index.js';
 import { cart } from '../cart.js';
-import { selecting } from '../selection.js';
+import { selecting, showcase, lead } from '../selection.js';
 import { illustration } from '../illustration.js';
 
-// Sans base, le site ne vend rien et ne dit rien des retours. Les textes reviennent avec les vraies commandes.
-const returns = () => NO_BASE ? '' : html`<p class="final">${t('returns')}</p>`;
+const returns = settings => !showcase(settings) && html`<p class="final">${t('returns')}</p>`;
 const PER_PAGE = 24, WAYS = ['express', 'on_order'];
 export const picture = (p, lazy = true) => p.images[0]
   ? html`<img src="${api.imageUrl(p.images[0])}" alt=""${lazy ? html` loading="lazy"` : ''}>` : illustration(p);
@@ -14,28 +13,28 @@ export const delay = p => p.delivery === 'express' ? t('hours') : t('days', { a:
 const available = p => p.delivery === 'on_order' || p.variants.some(v => v.stock > 0);
 const inStock = p => p.variants.filter(v => p.delivery === 'on_order' || v.stock > 0);
 
-const card = p => html`<li><a class="card${available(p) ? '' : ' out'}" href="${link(`/article/${p.slug}`)}"><div class="pic">${picture(p)}</div>
+const card = (p, settings) => html`<li><a class="card${available(p) ? '' : ' out'}" href="${link(`/article/${p.slug}`)}"><div class="pic">${picture(p)}</div>
 <div class="cap"><h3>${tr(p, 'name')}</h3><strong>${euros(p.price_cents)}</strong>
-<p class="when ${available(p) ? p.delivery : ''}">${available(p) ? delay(p) : t('soldOut')}</p><p class="has">${inStock(p).map(v => v.size).join(' ')}</p>${returns()}</div></a></li>`;
-const grid = (items, cls = '') => html`<ul class="grid ${cls}">${items.map(card)}</ul>`;
+<p class="when ${available(p) ? p.delivery : ''}">${available(p) ? delay(p) : t('soldOut')}</p><p class="has">${inStock(p).map(v => v.size).join(' ')}</p>${returns(settings)}</div></a></li>`;
+const grid = (items, settings, cls = '') => html`<ul class="grid ${cls}">${items.map(p => card(p, settings))}</ul>`;
 
 export function home({ data: { products, categories, settings } }) {
   const by = d => products.filter(p => p.delivery === d && available(p));
   const first = by('express').length || !by('on_order').length ? 'express' : 'on_order';
   // Les deux allures partagent l'écran : on bascule sans quitter la page.
-  const mode = (d, title, text) => { const n = by(d).length; return html`<div class="mode" data-mode="${d}"${d === first ? '' : html` hidden`}><div class="say"><h1>${t(title).split('|').map(l => html`<span>${l} </span>`)}</h1><p>${t(n ? text : 'soon')}</p></div>${n > 0 && grid(by(d).slice(0, 4), 'four')}</div>`; };
+  const mode = (d, title, text) => { const n = by(d).length; return html`<div class="mode" data-mode="${d}"${d === first ? '' : html` hidden`}><div class="say"><h1>${t(title).split('|').map(l => html`<span>${l} </span>`)}</h1><p>${t(n ? text : 'soon', lead(products))}</p></div>${n > 0 && grid(by(d).slice(0, 4), settings, 'four')}</div>`; };
   return { title: '', tone: first, body: html`<section class="allure"><fieldset class="switch"><legend>${t('pace')}</legend>${WAYS.map(d => html`<label><input type="radio" name="allure" value="${d}"${d === first ? html` checked` : ''}><span>${t(d)}</span></label>`)}</fieldset>
-${mode('express', 'expressTitle', selecting(settings) ? 'inStock' : 'expressText')}${mode('on_order', 'orderTitle', selecting(settings) ? 'pickOrder' : 'orderText')}</section>
+${mode('express', 'expressTitle', selecting(settings) ? 'inStock' : 'expressText')}${mode('on_order', 'orderTitle', 'orderText')}</section>
 <nav class="cats" aria-label="${t('categories')}">${categories.map((c, i) => html`<a href="${link('/boutique')}?categorie=${c.slug}"><h2>${tr(c, 'name')}</h2><span>${count(products.filter(p => p.category_id === c.id).length)}</span>
 <div class="pic">${picture(products.find(p => p.category_id === c.id) || { images: [], id: i, category: c.slug })}</div></a>`)}</nav>
-${(settings.shop_open || selecting(settings)) && html`<section class="wrap how"><h2>${t('how')}</h2><ol>${(selecting(settings) ? ['pick1', 'pick2', 'pick3'] : ['how1', 'how2', 'how3']).map(k => html`<li><h3>${t(k)}</h3><p>${t(k === 'how2' && settings.whatsapp ? 'waHow' : `${k}Text`)}</p></li>`)}</ol>${!NO_BASE && html`<p><a href="${link('/infos/livraison')}">${t('returns')}</a></p>`}</section>`}`,
+${(settings.shop_open || selecting(settings)) && html`<section class="wrap how"><h2>${t('how')}</h2><ol>${(selecting(settings) ? ['pick1', 'pick2', 'pick3'] : ['how1', 'how2', 'how3']).map(k => html`<li><h3>${t(k)}</h3><p>${t(k === 'how2' && settings.whatsapp ? 'waHow' : `${k}Text`)}</p></li>`)}</ol>${!showcase(settings) && html`<p><a href="${link('/infos/livraison')}">${t('returns')}</a></p>`}</section>`}`,
     mount: root => root.querySelector('.switch').addEventListener('change', e => {
       document.body.dataset.tone = e.target.value;
       for (const m of root.querySelectorAll('[data-mode]')) m.hidden = m.dataset.mode !== e.target.value;
     }) };
 }
 
-export function list({ data: { products, categories }, query, go }) {
+export function list({ data: { products, categories, settings }, query, go }) {
   const get = k => query.get(k) || '';
   const way = WAYS.includes(get('delai')) ? get('delai') : '';
   const category = slug => categories.find(x => x.slug === slug), c = category(get('categorie'));
@@ -63,7 +62,7 @@ export function list({ data: { products, categories }, query, go }) {
   return { title, tone: way, body: html`<div class="band"><h1>${title}</h1>
 <nav class="switch" aria-label="${t('delivery')}">${[['', t('all')], ['express', t('express')], ['on_order', t('on_order')]].map(([v, l]) => html`<a href="${url({ delai: v, taille: '' })}"${v === way ? html` aria-current="page"` : ''}>${l}</a>`)}</nav></div>
 <div class="tools-row"><span role="status">${count(items.length)}</span>${active.map(([k, l]) => html`<a class="chip" href="${url({ [k]: '', ...(k === 'categorie' && { taille: '' }) })}" aria-label="${t('remove', { n: l })}">${l}<i aria-hidden="true">×</i></a>`)}<button data-open="filters">${t('filter')}</button></div>
-${items.length ? grid(items.slice((page - 1) * PER_PAGE, page * PER_PAGE)) : html`<div class="wrap empty"><p class="big">${products.length ? t('none') : t('soon')}</p><a class="btn" href="${link('/boutique')}">${t('clear')}</a></div>`}
+${items.length ? grid(items.slice((page - 1) * PER_PAGE, page * PER_PAGE), settings) : html`<div class="wrap empty"><p class="big">${products.length ? t('none') : t('soon')}</p><a class="btn" href="${link('/boutique')}">${t('clear')}</a></div>`}
 ${pages > 1 && html`<nav class="pager" aria-label="${t('pages')}">${page > 1 && html`<a href="${url({ page: page - 1 })}">${t('prev')}</a>`}<span>${page} / ${pages}</span>${page < pages && html`<a href="${url({ page: page + 1 })}">${t('next')}</a>`}</nav>`}
 <dialog class="sheet" id="filters" aria-label="${t('filter')}"><form class="panel"><div class="bar"><h2>${t('filter')}</h2><button type="button" data-close>${t('close')}</button></div>
 <div class="lines">${chips(t('category'), 'categorie', [['', t('all')], ...categories.map(x => [x.slug, tr(x, 'name')])], c ? c.slug : '')}<div class="size-slot">${sizeChips(get('categorie'), get('taille'))}</div>${chips(t('sort'), 'tri', sorts, get('tri'))}</div>
@@ -85,17 +84,17 @@ export function product({ data: { products, categories, settings }, arg }) {
   const c = categories.find(x => x.id === p.category_id), express = p.delivery === 'express', open = available(p);
   const more = products.filter(x => x.category_id === p.category_id && x.id !== p.id).slice(0, 4);
   const single = p.variants.length === 1 && open;
-  const fee = settings.shipping_cents != null && html`<p>${t(selecting(settings) ? 'pickFee' : 'fee', { p: euros(settings.shipping_cents) })} ${settings.free_shipping_from_cents != null && t(selecting(settings) ? 'pickFree' : 'feeFree', { p: euros(settings.free_shipping_from_cents) })}</p>`;
+  const fee = settings.shipping_cents != null && html`<p>${t('fee', { p: euros(settings.shipping_cents) })} ${settings.free_shipping_from_cents != null && t('feeFree', { p: euros(settings.free_shipping_from_cents) })}</p>`;
   return { title: tr(p, 'name'), body: html`<article class="product"><div class="photos"><div class="gallery morph${p.images.length > 1 ? ' many' : ''}"${p.images.length > 1 ? html` tabindex="0"` : ''}>${p.images.length ? p.images.map((src, n) => html`<div class="pic"><img src="${api.imageUrl(src)}" alt="${tr(p, 'name')}, ${t('photo', { n: n + 1 })}"${n ? html` loading="lazy"` : ''}></div>`) : html`<div class="pic">${picture(p)}</div>`}</div>
 ${p.images.length > 1 && html`<p class="place" aria-hidden="true">1 / ${p.images.length}</p>`}</div>
 <div class="info"><p><a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>${p.brand && `, ${p.brand}`}</p><h1>${tr(p, 'name')}</h1>
 <p class="price">${euros(p.price_cents)} <small>${t('tax')}</small></p>
 <form><fieldset class="chips sizes"><legend>${t('size')}</legend>${p.variants.map(v => { const out = express && !v.stock; return html`<label><input type="radio" name="size" value="${v.id}" required${out ? html` disabled` : ''}${single ? html` checked` : ''}><span>${v.size}${out && html`<small>${t('soldOut')}</small>`}</span></label>`; })}</fieldset>
-<p class="stock" role="status"></p><div class="buy"><button class="btn wide"${open ? '' : html` disabled`}>${!open ? t('soldOut') : single ? t('addPrice', { p: euros(p.price_cents) }) : t('pickSize')}</button></div>${returns()}</form>
-<div class="promise ${p.delivery}"><strong>${t(p.delivery)}, ${delay(p)}</strong><p>${t(selecting(settings) ? (express ? 'inStock' : 'pickOrder') : express ? 'expressText' : 'orderText')}</p></div>
+<p class="stock" role="status"></p><div class="buy"><button class="btn wide"${open ? '' : html` disabled`}>${!open ? t('soldOut') : single ? t('addPrice', { p: euros(p.price_cents) }) : t('pickSize')}</button></div>${returns(settings)}</form>
+<div class="promise ${p.delivery}"><strong>${t(p.delivery)}, ${delay(p)}</strong><p>${t(!express ? 'orderText' : selecting(settings) ? 'inStock' : 'expressText', { a: p.lead_min_days, b: p.lead_max_days })}</p></div>
 ${tr(p, 'description') && html`<details open><summary>${t('description')}</summary><p class="text">${tr(p, 'description')}</p></details>`}
-<details><summary>${t(NO_BASE ? 'shipping' : 'ship')}</summary>${fee}<p>${!NO_BASE && t('returnsText')} <a href="${link('/infos/livraison')}">${t(NO_BASE ? 'shipping' : 'ship')}</a></p></details></div></article>
-${more.length > 0 && html`<section class="more"><h2>${t('more')}</h2>${grid(more, 'row')}</section>`}`,
+<details><summary>${t(showcase(settings) ? 'shipping' : 'ship')}</summary>${fee}<p>${!showcase(settings) && t('returnsText')} <a href="${link('/infos/livraison')}">${t(showcase(settings) ? 'shipping' : 'ship')}</a></p></details></div></article>
+${more.length > 0 && html`<section class="more"><h2>${t('more')}</h2>${grid(more, settings, 'row')}</section>`}`,
     mount(root) {
       const form = root.querySelector('form'), status = root.querySelector('.stock'), button = form.querySelector('.btn'), sizes = form.querySelector('.sizes');
       const place = root.querySelector('.place'), gallery = root.querySelector('.gallery');

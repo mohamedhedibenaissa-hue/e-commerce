@@ -4,6 +4,7 @@ import { api, forget } from '../api/index.js';
 import { picture } from './shop.js';
 
 const STATUS = { new: 'Nouvelle', paid: 'Payée', prepared: 'Préparée', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };
+const COUNTRY = new Intl.DisplayNames(['fr'], { type: 'region' });
 const STEPS = ['new', 'paid', 'prepared', 'shipped', 'delivered'];
 const ACTIONS = { paid: 'Marquer payée', prepared: 'Marquer préparée', shipped: 'Marquer expédiée', delivered: 'Marquer livrée' };
 const TODO = { new: 'À encaisser', paid: 'À préparer', prepared: 'À expédier' };
@@ -111,7 +112,7 @@ ${i >= 0 && html`<ol class="steps">${STEPS.map((s, n) => html`<li class="${n <= 
 ${w && html`<p class="notice"><strong>Rétractation demandée</strong> le ${when(w.created_at)}. ${w.message}</p>`}
 <div class="cols"><section class="box"><h2>Articles</h2><ul class="lines">${o.order_items.map(x => html`<li><div><strong>${x.name}</strong><p>Taille ${x.size}, × ${x.qty}</p><p class="when ${x.delivery}">${x.delivery === 'express' ? 'Livraison rapide' : `Sur commande, ${x.lead_min_days} à ${x.lead_max_days} jours`}</p></div><span>${euros(x.price_cents * x.qty)}</span></li>`)}</ul>
 <p class="row"><span>Livraison</span><span>${o.shipping_cents ? euros(o.shipping_cents) : 'Offerte'}</span></p><p class="row total"><span>Total</span><strong>${euros(o.total_cents)}</strong></p></section>
-<div><section class="box"><h2>Client</h2><p>${o.name}<br><a href="mailto:${o.email}">${o.email}</a><br><a href="tel:${o.phone}">${o.phone}</a></p><p>${o.address}<br>${o.address2 && html`${o.address2}<br>`}${o.zip} ${o.city}</p>${o.note && html`<p class="text"><strong>Message</strong><br>${o.note}</p>`}</section>
+<div><section class="box"><h2>Client</h2><p>${o.name}<br><a href="mailto:${o.email}">${o.email}</a><br><a href="tel:${o.phone}">${o.phone}</a></p><p>${o.address}<br>${o.address2 && html`${o.address2}<br>`}${o.zip} ${o.city}, ${COUNTRY.of(o.country)}</p>${o.relay && html`<p><strong>Point relais souhaité</strong><br>${o.relay}</p>`}${o.note && html`<p class="text"><strong>Message</strong><br>${o.note}</p>`}</section>
 <section class="box"><h2>Suivi</h2><ul class="log">${o.order_events.sort((a, b) => a.at.localeCompare(b.at)).map(e => html`<li>${STATUS[e.status]}, ${when(e.at)}</li>`)}</ul></section></div></div>`);
     click('[data-status]', async b => {
       const s = b.dataset.status;
@@ -138,7 +139,7 @@ ${stockLine(p)}${!p.published && html`<span class="pill">Masqué</span>`}</a></l
     if (!active()) return;
     const old = list.find(x => String(x.id) === id);
     if (!old && id !== 'nouveau') return show(html`<h1>Produit introuvable</h1>`);
-    const p = old || { images: [], variants: [], delivery: 'express', lead_min_days: 10, lead_max_days: 20, published: true };
+    const p = old || { images: [], variants: [], delivery: 'express', lead_min_days: 10, lead_max_days: 15, published: true };
     let images = p.images.map(path => ({ path })); // { path } déjà en ligne, { file } à envoyer
     const row = (v = {}) => html`<div class="variant" data-id="${v.id}" data-before="${v.stock}"><label>Taille<input class="size" value="${v.size}" maxlength="20"></label><label class="stock-col">Stock<input class="stock-in" type="number" min="0" step="1" value="${v.stock ?? 0}"></label><button type="button" data-drop>Retirer</button></div>`;
     show(html`<p><a class="back" href="/admin/produits">Tous les produits</a></p><h1>${old ? p.name_fr : 'Nouveau produit'}</h1><form class="edit"><div class="cols"><div>
@@ -198,7 +199,7 @@ ${stockLine(p)}${!p.published && html`<span class="pill">Masqué</span>`}</a></l
     const lacks = Object.keys(LABELS).filter(k => s[k] === '' || s[k] == null).map(k => LABELS[k]);
     show(html`<h1>Réglages</h1>${lacks.length ? html`<p class="notice"><strong>À remplir avant d’ouvrir la boutique :</strong> ${lacks.join(', ')}.</p>` : s.shop_open ? html`<p class="notice good"><strong>La boutique est ouverte.</strong> Les clients peuvent commander.</p>` : html`<p class="notice good"><strong>Tout est prêt.</strong> Coche « Boutique ouverte aux commandes » pour commencer à vendre.</p>`}
 <form class="conf"><div class="cols"><div><section class="box"><h2>Vente</h2>${check('Boutique ouverte aux commandes', 'shop_open', s.shop_open)}
-<div class="two">${field('Frais de livraison en euros', 'shipping', toPrice(s.shipping_cents), html`inputmode="decimal"`)}${field('Livraison offerte dès (facultatif)', 'free', toPrice(s.free_shipping_from_cents), html`inputmode="decimal"`)}</div>
+<div class="two">${field('Frais de livraison en euros', 'shipping', toPrice(s.shipping_cents), html`inputmode="decimal"`)}${field('Offerte dès, en France (facultatif)', 'free', toPrice(s.free_shipping_from_cents), html`inputmode="decimal"`)}</div>
 ${area('Comment payer, en français', 'payment_fr', s.payment_fr)}${area('Comment payer, en anglais', 'payment_en', s.payment_en)}</section>
 <section class="box"><h2>Contact</h2>${field('E-mail, reçoit aussi les commandes', 'contact_email', s.contact_email, html`type="email"`)}${field('Téléphone', 'phone', s.phone)}${field('Numéro WhatsApp des commandes', 'whatsapp', s.whatsapp && `+${s.whatsapp}`, html`type="tel" placeholder="06 12 34 56 78"`)}<p class="hint">Après la commande, le client arrive sur cette conversation avec son numéro de commande. Tant que la boutique est fermée, il peut y envoyer son panier, sans commande ni paiement. Laisse vide pour ne pas utiliser WhatsApp.</p></section></div>
 <section class="box"><h2>Pages légales</h2><p class="hint">Ces informations sont publiques. Elles remplissent les mentions légales et les conditions de vente.</p>
