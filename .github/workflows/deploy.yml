@@ -18,21 +18,6 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  cles:
-    if: github.ref == 'refs/heads/claude/project-thread-1yyppi'
-    runs-on: ubuntu-latest
-    env:
-      T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-    steps:
-      - name: Diagnostic de la clé Supabase (lecture seule)
-        run: |
-          case "$T" in sbp_fc*) echo "R type: limité";; sbp_*) echo "R type: accès complet";; *) echo "R type: pas un jeton Supabase";; esac
-          A=https://api.supabase.com/v1; P=$A/projects/foytpgxbpdtlfjitgwsx
-          for u in $A/organizations $A/projects $P "$P/api-keys" $P/functions $P/secrets $P/database/migrations $P/config/database/pooler $P/network-bans $P/health?services=db; do
-            echo "R $(curl -s -o /tmp/o -w '%{http_code}' -H "Authorization: Bearer $T" "$u") ${u#$A}"
-          done
-          curl -s -H "Authorization: Bearer $T" $A/projects | jq -r 'if type=="array" then "R projets visibles: \(length), le bon: \(any(.[]; .id=="dqgpfgvjciqimdbtghoy"))" else "R \(.message)" end'
-
   # Identifiants, pas des clés secrètes (la clé publishable est de toute façon visible dans le site). Les vraies clés restent dans les secrets.
   base:
     needs: test
