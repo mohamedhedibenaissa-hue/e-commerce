@@ -53,7 +53,7 @@ Resend n'envoie d'e-mails aux clients qu'avec un nom de domaine vérifié.
 Les inscriptions publiques sont fermées automatiquement à chaque publication.
 
 ### 5. Ouvrir la boutique
-Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouverte aux commandes ». Tant que ce n'est pas fait, aucune commande ne peut passer. Si un numéro WhatsApp est rempli, le client peut quand même y envoyer son panier : rien n'est enregistré ni réservé.
+Sans SIRET, `/admin` > Réglages n'affiche que la livraison et WhatsApp. Ouvre `/admin/reglages?vente=1` pour voir tous les champs. Remplis les informations, puis coche « Boutique ouverte aux commandes ». Tant que ce n'est pas fait, aucune commande ne peut passer. Si un numéro WhatsApp est rempli, le client peut quand même y envoyer son panier : rien n'est enregistré ni réservé.
 
 ## Règles de vente
 - **Livraison rapide** : stock suivi par taille, réservé à la commande, rendu si elle est annulée.
