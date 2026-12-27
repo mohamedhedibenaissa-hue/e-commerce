@@ -4,3 +4,6 @@
 //   lead_min_days: 10, lead_max_days: 20, images: ['polo-noir.jpg'], variants: [{ id: 10, size: 'M', stock: 2 }] }
 // delivery : 'express' (en stock) ou 'on_order' (sur commande).
 export const articles = [];
+
+// Numéro WhatsApp qui reçoit les paniers, au format international sans « + ». À changer ici seulement.
+export const whatsapp = '33666314484';
