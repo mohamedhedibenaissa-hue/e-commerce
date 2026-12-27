@@ -2,6 +2,7 @@ import { html } from '../html.js';
 import { euros } from '../i18n.js';
 import { api, forget } from '../api/index.js';
 import { picture } from './shop.js';
+import { showcase } from '../selection.js';
 
 const STATUS = { new: 'Nouvelle', paid: 'Payée', prepared: 'Préparée', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };
 const COUNTRY = new Intl.DisplayNames(['fr'], { type: 'region' });
@@ -196,19 +197,27 @@ ${stockLine(p)}${!p.published && html`<span class="pill">Masqué</span>`}</a></l
     const [s, cats] = await Promise.all([api.settings(), api.adminCategories()]);
     if (!active()) return;
     const cat = (c = {}) => html`<form class="cat" data-id="${c.id}">${field('Nom en français', 'name_fr', c.name_fr, html`required maxlength="60"`)}${field('Nom en anglais', 'name_en', c.name_en, html`maxlength="60"`)}<button class="btn">${c.id ? 'Enregistrer' : 'Ajouter'}</button></form>`;
+    // Vitrine sans SIRET : seuls les réglages utiles. /admin/reglages?vente=1 affiche tout, pour préparer l'ouverture des ventes.
+    const simple = showcase(s) && !new URLSearchParams(location.search).has('vente');
     const lacks = Object.keys(LABELS).filter(k => s[k] === '' || s[k] == null).map(k => LABELS[k]);
-    show(html`<h1>Réglages</h1>${lacks.length ? html`<p class="notice"><strong>À remplir avant d’ouvrir la boutique :</strong> ${lacks.join(', ')}.</p>` : s.shop_open ? html`<p class="notice good"><strong>La boutique est ouverte.</strong> Les clients peuvent commander.</p>` : html`<p class="notice good"><strong>Tout est prêt.</strong> Coche « Boutique ouverte aux commandes » pour commencer à vendre.</p>`}
-<form class="conf"><div class="cols"><div><section class="box"><h2>Vente</h2>${check('Boutique ouverte aux commandes', 'shop_open', s.shop_open)}
-<div class="two">${field('Frais de livraison en euros', 'shipping', toPrice(s.shipping_cents), html`inputmode="decimal"`)}${field('Offerte dès, en France (facultatif)', 'free', toPrice(s.free_shipping_from_cents), html`inputmode="decimal"`)}</div>
+    const fees = html`<div class="two">${field('Frais de livraison en euros', 'shipping', toPrice(s.shipping_cents), html`inputmode="decimal"`)}${field('Offerte dès, en France (facultatif)', 'free', toPrice(s.free_shipping_from_cents), html`inputmode="decimal"`)}</div>`;
+    const whatsapp = html`${field('Numéro WhatsApp', 'whatsapp', s.whatsapp && `+${s.whatsapp}`, html`type="tel" placeholder="06 12 34 56 78"`)}`;
+    const body = simple ? html`<section class="box"><h2>Livraison</h2>${fees}<p class="hint">En point relais, en France et dans l’Union européenne. En stock : 3 à 5 jours ouvrés. Sur commande : 10 à 15 jours, à modifier sur chaque article si besoin.</p></section>
+<section class="box"><h2>WhatsApp</h2>${whatsapp}<p class="hint">Les clients envoient leur panier à ce numéro, avec leurs coordonnées.</p></section>`
+      : html`<div><section class="box"><h2>Vente</h2>${check('Boutique ouverte aux commandes', 'shop_open', s.shop_open)}
+${fees}
 ${area('Comment payer, en français', 'payment_fr', s.payment_fr)}${area('Comment payer, en anglais', 'payment_en', s.payment_en)}</section>
-<section class="box"><h2>Contact</h2>${field('E-mail, reçoit aussi les commandes', 'contact_email', s.contact_email, html`type="email"`)}${field('Téléphone', 'phone', s.phone)}${field('Numéro WhatsApp des commandes', 'whatsapp', s.whatsapp && `+${s.whatsapp}`, html`type="tel" placeholder="06 12 34 56 78"`)}<p class="hint">Après la commande, le client arrive sur cette conversation avec son numéro de commande. Tant que la boutique est fermée, il peut y envoyer son panier, sans commande ni paiement. Laisse vide pour ne pas utiliser WhatsApp.</p></section></div>
+<section class="box"><h2>Contact</h2>${field('E-mail, reçoit aussi les commandes', 'contact_email', s.contact_email, html`type="email"`)}${field('Téléphone', 'phone', s.phone)}${whatsapp}<p class="hint">Après la commande, le client arrive sur cette conversation avec son numéro de commande. Tant que la boutique est fermée, il peut y envoyer son panier, sans commande ni paiement. Laisse vide pour ne pas utiliser WhatsApp.</p></section></div>
 <section class="box"><h2>Pages légales</h2><p class="hint">Ces informations sont publiques. Elles remplissent les mentions légales et les conditions de vente.</p>
 ${field('Nom ou raison sociale', 'legal_name', s.legal_name)}${field('Statut, par exemple micro-entrepreneur', 'legal_form', s.legal_form)}${field('Adresse', 'address', s.address)}
-${field('SIRET', 'siret', s.siret)}${field('TVA : numéro ou mention d’exonération', 'vat', s.vat)}${field('Responsable de la publication', 'director', s.director)}${area('Médiateur de la consommation : nom, adresse, site', 'mediator', s.mediator, 3)}</section></div><div class="save"><span class="hint">Les changements sont visibles tout de suite sur le site.</span><button class="btn">Enregistrer</button></div></form>
+${field('SIRET', 'siret', s.siret)}${field('TVA : numéro ou mention d’exonération', 'vat', s.vat)}${field('Responsable de la publication', 'director', s.director)}${area('Médiateur de la consommation : nom, adresse, site', 'mediator', s.mediator, 3)}</section>`;
+    show(html`<h1>Réglages</h1>${!simple && html`${lacks.length ? html`<p class="notice"><strong>À remplir avant d’ouvrir la boutique :</strong> ${lacks.join(', ')}.</p>` : s.shop_open ? html`<p class="notice good"><strong>La boutique est ouverte.</strong> Les clients peuvent commander.</p>` : html`<p class="notice good"><strong>Tout est prêt.</strong> Coche « Boutique ouverte aux commandes » pour commencer à vendre.</p>`}`}
+<form class="conf"><div class="cols">${body}</div><div class="save"><span class="hint">Les changements sont visibles tout de suite sur le site.</span><button class="btn">Enregistrer</button></div></form>
 <section class="box"><h2>Catégories</h2>${cats.map(cat)}${cat()}</section>`);
     submit('.conf', async f => {
-      const out = { shop_open: f.has('shop_open'), shipping_cents: toCents(f.get('shipping')), free_shipping_from_cents: toCents(f.get('free')) };
-      for (const k of ['payment_fr', 'payment_en', 'contact_email', 'phone', 'legal_name', 'legal_form', 'address', 'siret', 'vat', 'director', 'mediator']) out[k] = f.get(k).trim();
+      const out = { shipping_cents: toCents(f.get('shipping')), free_shipping_from_cents: toCents(f.get('free')) };
+      if (!simple) out.shop_open = f.has('shop_open');
+      if (!simple) for (const k of ['payment_fr', 'payment_en', 'contact_email', 'phone', 'legal_name', 'legal_form', 'address', 'siret', 'vat', 'director', 'mediator']) out[k] = f.get(k).trim();
       out.whatsapp = toWhatsapp(f.get('whatsapp')) ?? stop('Le numéro WhatsApp est incorrect. Écris-le comme 06 12 34 56 78 ou +33 6 12 34 56 78.');
       const missing = Object.keys(LABELS).filter(k => out[k] === '' || out[k] === null);
       if (out.shop_open && missing.length) stop(`Pour ouvrir la boutique, il manque : ${missing.map(k => LABELS[k]).join(', ')}.`);
