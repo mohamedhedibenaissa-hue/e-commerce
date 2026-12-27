@@ -13,7 +13,7 @@ Sans configuration, le site démarre en démonstration : articles inventés, auc
 
 À faire une fois. Ensuite, chaque modification de la branche `main` est testée puis publiée automatiquement.
 
-Pour l'instant, `SANS_BASE` vaut `oui` dans `.github/workflows/deploy.yml` : le site est publié avec les articles de `src/articles.js`, sans Supabase, sans admin et sans commandes. Vider cette valeur active la publication complète, une fois les étapes ci-dessous faites.
+`SANS_BASE` est vide dans `.github/workflows/deploy.yml` : la publication est complète, avec Supabase et l'admin. En secours, la valeur `oui` publie le site seul, avec les articles de `src/articles.js`, sans admin ni commandes.
 
 ### 1. Supabase
 1. Crée un projet, région **Europe (Paris ou Francfort)**.
@@ -34,7 +34,7 @@ Dans le dépôt : Settings > Secrets and variables > Actions.
 | Variables | `SUPABASE_PROJECT_REF` | identifiant du projet | déjà dans `deploy.yml`, à remplir pour changer de compte |
 | Variables | `SUPABASE_KEY` | clé publishable (publique) | déjà dans `deploy.yml`, à remplir pour changer de compte |
 | Variables | `CLOUDFLARE_ACCOUNT_ID` | Account ID | déjà dans `deploy.yml`, à remplir pour changer de compte |
-| Variables | `SITE_URL` | adresse du site, pour les liens des e-mails | dès que l'adresse est connue |
+| Variables | `SITE_URL` | adresse du site, pour les liens des e-mails | déjà dans `deploy.yml`, à remplir avec un autre domaine |
 | Secrets | `RESEND_API_KEY` | clé [Resend](https://resend.com) | pour les e-mails |
 | Variables | `EMAIL_FROM` | `Twotwo <commandes@ton-domaine.fr>` | pour les e-mails |
 | Secrets | `TURNSTILE_SECRET_KEY` | Cloudflare > Turnstile | anti-robot |
@@ -50,7 +50,7 @@ Resend n'envoie d'e-mails aux clients qu'avec un nom de domaine vérifié.
 
        insert into public.admins select id from auth.users where email = 'ton-adresse@exemple.fr';
 
-3. Supabase > Authentication > Sign In / Providers : désactive les nouvelles inscriptions.
+Les inscriptions publiques sont fermées automatiquement à chaque publication.
 
 ### 5. Ouvrir la boutique
 Dans `/admin` > Réglages, remplis les informations, puis coche « Boutique ouverte aux commandes ». Tant que ce n'est pas fait, aucune commande ne peut passer. Si un numéro WhatsApp est rempli, le client peut quand même y envoyer son panier : rien n'est enregistré ni réservé.
