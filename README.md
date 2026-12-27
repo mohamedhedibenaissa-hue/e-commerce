@@ -13,6 +13,8 @@ Sans configuration, le site démarre en démonstration : articles inventés, auc
 
 À faire une fois. Ensuite, chaque modification de la branche `main` est testée puis publiée automatiquement.
 
+Pour l'instant, `SANS_BASE` vaut `oui` dans `.github/workflows/deploy.yml` : le site est publié avec les articles de `src/articles.js`, sans Supabase, sans admin et sans commandes. Vider cette valeur active la publication complète, une fois les étapes ci-dessous faites.
+
 ### 1. Supabase
 1. Crée un projet, région **Europe (Paris ou Francfort)**.
 2. Note l'identifiant du projet (Project Settings > General) et la clé **publishable** (Project Settings > API Keys).

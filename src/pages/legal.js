@@ -1,5 +1,6 @@
 import { html } from '../html.js';
 import { i18n, t, euros, link } from '../i18n.js';
+import { NO_BASE } from '../api/index.js';
 
 // Les informations du vendeur viennent de Admin > Réglages. Une valeur absente est signalée à l'écran.
 export function legal({ data: { settings: s }, arg }) {
@@ -10,7 +11,7 @@ export function legal({ data: { settings: s }, arg }) {
   const seller = html`<p>${v('legal_name', 'nom ou raison sociale', 'business name')}${s.legal_form && `, ${s.legal_form}`}<br>${v('address', 'adresse', 'address')}<br>SIRET : ${v('siret', 'numéro SIRET', 'SIRET number')}<br>${L('TVA', 'VAT')} : ${v('vat', 'numéro de TVA ou mention d’exonération', 'VAT number or exemption')}<br>
 E-mail : ${v('contact_email', 'e-mail', 'email')}<br>${L('Téléphone', 'Phone')} : ${v('phone', 'téléphone', 'phone')}</p>`;
   const fee = s.shipping_cents == null ? v('shipping_cents', 'frais de livraison', 'delivery fee') : euros(s.shipping_cents);
-  const withdraw = html`<a href="${link('/retractation')}">${t('withdraw')}</a>`;
+  const withdraw = NO_BASE ? t('withdrawTitle') : html`<a href="${link('/retractation')}">${t('withdraw')}</a>`;
   const free = s.free_shipping_from_cents != null && html` ${L('La livraison est offerte à partir de', 'Delivery is free from')} ${euros(s.free_shipping_from_cents)}.`;
   const translated = en && html`<p><em>This translation is provided for convenience. The French version prevails.</em></p>`;
 

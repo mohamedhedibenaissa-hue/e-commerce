@@ -1,6 +1,6 @@
 import { html } from './html.js';
 import { i18n, t, tr, link, euros, problem } from './i18n.js';
-import { api, catalogue, DEMO } from './api/index.js';
+import { api, catalogue, DEMO, NO_BASE } from './api/index.js';
 import { cart } from './cart.js';
 import { selecting, selectionUrl } from './selection.js';
 import * as shop from './pages/shop.js';
@@ -13,7 +13,7 @@ let current = 0, frame = '';
 
 const routes = [
   [/^\/$/, shop.home], [/^\/boutique$/, shop.list], [/^\/article\/([a-z0-9-]+)$/, shop.product],
-  [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal],
+  [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, NO_BASE ? () => null : checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal],
 ];
 const lost = () => ({ title: t('lost'), body: html`<div class="wrap page empty"><h1>${t('lost')}</h1><p>${t('lostText')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` });
 
@@ -27,7 +27,7 @@ ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
 <div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}" aria-label="${other === 'en' ? 'English' : 'Français'}"><span class="long">${other === 'en' ? 'English' : 'Français'}</span><span class="short">${other.toUpperCase()}</span></a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></header>
 <main id="main" tabindex="-1"></main>
 <footer><div class="wrap"><p class="big">${t('footer')}</p>
-<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t('ship')}</a><a href="${link('/infos/cgv')}">${t('cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a><a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a></nav>
+<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t('ship')}</a><a href="${link('/infos/cgv')}">${t('cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!NO_BASE && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
 <p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
 <dialog class="sheet" id="drawer" aria-label="${t('cart')}"></dialog>`;
 }
@@ -55,7 +55,7 @@ ${c.items.length ? html`<ul class="lines" tabindex="-1">${c.items.map(({ p, v, q
 
 async function render({ scroll = 0, animate = true } = {}) {
   const turn = ++current;
-  if (location.pathname.startsWith('/admin')) {
+  if (location.pathname.startsWith('/admin') && !NO_BASE) {
     frame = '';
     document.body.dataset.tone = '';
     document.body.dataset.page = 'admin';

@@ -7,6 +7,10 @@ permissions:
 concurrency:
   group: deploy-${{ github.ref }}
 
+# 'oui' : le site est publié sans base de données, avec le catalogue de src/articles.js. Vide : publication complète avec Supabase.
+env:
+  SANS_BASE: 'oui'
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,10 +32,12 @@ jobs:
       PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'foytpgxbpdtlfjitgwsx' }}
     steps:
       - name: Vérifier la configuration
+        if: env.SANS_BASE == ''
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Réglage GitHub manquant : SUPABASE_ACCESS_TOKEN (voir README.md)"; exit 1; fi
       - uses: actions/checkout@v4
       - name: Base de données et Edge Functions
+        if: env.SANS_BASE == ''
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
@@ -56,6 +62,7 @@ jobs:
       VITE_SUPABASE_URL: https://${{ vars.SUPABASE_PROJECT_REF || 'foytpgxbpdtlfjitgwsx' }}.supabase.co
       VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY || 'sb_publishable_z-LtcJr_f6ewE9XKEpP2nw_ilYzfzYY' }}
       VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      VITE_WHATSAPP: ${{ vars.WHATSAPP }}
     steps:
       - name: Vérifier la configuration
         run: |
@@ -64,7 +71,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build
+      - run: VITE_SANS_BASE="$SANS_BASE" npm run build
       - name: Site
         run: |
           npx --yes wrangler@4.177.0 pages project create twotwo --production-branch main || true
