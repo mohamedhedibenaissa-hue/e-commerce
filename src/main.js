@@ -6,6 +6,7 @@ import { selecting, showcase, lead } from './selection.js';
 import * as shop from './pages/shop.js';
 import * as checkout from './pages/checkout.js';
 import { legal } from './pages/legal.js';
+import { tracking } from './pages/tracking.js';
 
 const app = document.getElementById('app');
 const logo = html`<span class="logo" role="img" aria-label="Twotwo"><b>Two</b><i>two</i></span>`;
@@ -13,7 +14,7 @@ let current = 0, frame = '';
 
 const routes = [
   [/^\/$/, shop.home], [/^\/boutique$/, shop.list], [/^\/article\/([a-z0-9-]+)$/, shop.product],
-  [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal],
+  [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal], [/^\/suivi$/, tracking],
 ];
 const lost = () => ({ title: t('lost'), body: html`<div class="wrap page empty"><h1>${t('lost')}</h1><p>${t('lostText')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` });
 
@@ -23,11 +24,11 @@ function layout(data, path) {
   return html`<a class="skip" href="#main">${t('skip')}</a>
 ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
 <header class="top"><a class="brand" href="${link('/')}">${logo}</a>
-<nav aria-label="${t('categories')}">${data.categories.map(c => html`<a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>`)}</nav>
+<nav aria-label="${t('menu')}">${data.categories.map(c => html`<a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>`)}<a href="${link('/suivi')}">${t('trackMenu')}</a></nav>
 <div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}" aria-label="${other === 'en' ? 'English' : 'Français'}"><span class="long">${other === 'en' ? 'English' : 'Français'}</span><span class="short">${other.toUpperCase()}</span></a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></header>
 <main id="main" tabindex="-1"></main>
 <footer><div class="wrap"><p class="big">${t('footer')}</p>
-<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t(vitrine ? 'shipping' : 'ship')}</a><a href="${link('/infos/cgv')}">${t(vitrine ? 'siteTerms' : 'cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!vitrine && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
+<nav aria-label="${t('help')}"><a href="${link('/suivi')}">${t('track')}</a><a href="${link('/infos/livraison')}">${t(vitrine ? 'shipping' : 'ship')}</a><a href="${link('/infos/cgv')}">${t(vitrine ? 'siteTerms' : 'cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!vitrine && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
 <p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}${vitrine && data.settings.whatsapp && html`<a href="https://wa.me/${data.settings.whatsapp}" target="_blank" rel="noopener">${t('contact')}</a>`}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
 <dialog class="sheet" id="drawer" aria-label="${t('cart')}"></dialog>`;
 }
