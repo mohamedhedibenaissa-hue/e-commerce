@@ -62,7 +62,8 @@ export function form({ data, go }) {
       addEventListener('cart', draw); draw();
     } };
   if (!data.settings.shop_open && !selecting(data.settings)) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('closed')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
-  if (!picked.items.length) return { title: t('checkout'), body: html`<div class="wrap page empty"><h1>${t('checkout')}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
+  const empty = t(selecting(data.settings) ? 'pick' : 'checkout');
+  if (!picked.items.length) return { title: empty, body: html`<div class="wrap page empty"><h1>${empty}</h1><p>${t('cartEmpty')}</p><a class="btn" href="${link('/boutique')}">${t('browse')}</a></div>` };
   return { title: t('checkout'), body: html`<form class="checkout"><div class="fields"><h1>${t('checkout')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
 ${field('name', html`autocomplete="name" maxlength="120" required`)}
 <div class="two">${field('email', html`type="email" autocomplete="email" maxlength="200" required`)}${field('phone', html`type="tel" autocomplete="tel" maxlength="30" pattern="${PHONE}" required`)}</div>

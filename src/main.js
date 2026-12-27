@@ -27,8 +27,8 @@ ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
 <div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}" aria-label="${other === 'en' ? 'English' : 'Français'}"><span class="long">${other === 'en' ? 'English' : 'Français'}</span><span class="short">${other.toUpperCase()}</span></a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></header>
 <main id="main" tabindex="-1"></main>
 <footer><div class="wrap"><p class="big">${t('footer')}</p>
-<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t('ship')}</a>${!NO_BASE && html`<a href="${link('/infos/cgv')}">${t('cgv')}</a>`}<a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!NO_BASE && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
-<p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
+<nav aria-label="${t('help')}"><a href="${link('/infos/livraison')}">${t('ship')}</a><a href="${link('/infos/cgv')}">${t(NO_BASE ? 'siteTerms' : 'cgv')}</a><a href="${link('/infos/mentions')}">${t('notice')}</a><a href="${link('/infos/donnees')}">${t('privacy')}</a>${!NO_BASE && html`<a class="withdraw" href="${link('/retractation')}">${t('withdraw')}</a>`}</nav>
+<p>${data.settings.contact_email && html`<a href="mailto:${data.settings.contact_email}">${data.settings.contact_email}</a>`}<br>${data.settings.phone}${NO_BASE && data.settings.whatsapp && html`<a href="https://wa.me/${data.settings.whatsapp}" target="_blank" rel="noopener">${t('contact')}</a>`}</p></div><a class="sign" href="${link('/')}">${logo}</a></footer>
 <dialog class="sheet" id="drawer" aria-label="${t('cart')}"></dialog>`;
 }
 
