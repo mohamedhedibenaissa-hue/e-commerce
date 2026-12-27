@@ -22,15 +22,15 @@ export const cart = {
     save();
   },
   clear() { lines = []; save(); },
-  /** Croise le panier avec le catalogue : prix à jour, articles disparus écartés, quantités bornées au stock. */
-  read({ products, settings }) {
+  /** La livraison offerte ne vaut que pour la France. Croise le panier avec le catalogue : prix à jour, articles disparus écartés, quantités bornées au stock. */
+  read({ products, settings }, country = 'FR') {
     const items = lines.flatMap(({ id, qty }) => {
       const p = products.find(x => x.variants.some(v => v.id === id)), v = p?.variants.find(x => x.id === id);
       const max = p ? limit(p, v) : 0;
       return max ? [{ p, v, max, qty: Math.min(qty, max) }] : [];
     });
     const subtotal = items.reduce((n, i) => n + i.p.price_cents * i.qty, 0);
-    const free = settings.free_shipping_from_cents != null && subtotal >= settings.free_shipping_from_cents;
+    const free = country === 'FR' && settings.free_shipping_from_cents != null && subtotal >= settings.free_shipping_from_cents;
     const shipping = free ? 0 : settings.shipping_cents ?? 0;
     const toFree = settings.free_shipping_from_cents > 0 ? { left: Math.max(0, settings.free_shipping_from_cents - subtotal), part: Math.min(100, Math.round(subtotal / settings.free_shipping_from_cents * 100)) } : null;
     return { items, subtotal, shipping, toFree, total: subtotal + shipping, count: items.reduce((n, i) => n + i.qty, 0),
