@@ -28,7 +28,7 @@ function details(o: any, lang: string) {
   const en = lang === 'en';
   // deno-lint-ignore no-explicit-any
   const rows = o.items.map((i: any) => `<tr><td style="padding:8px 0;border-top:1px solid #e3dacb">${esc(i.name)}<br><small>${en ? 'Size' : 'Taille'} ${esc(i.size)}, ${i.qty} × ${euros(i.price_cents, lang)}<br>${
-    i.delivery === 'express' ? (en ? 'Fast delivery, 24 to 48 h' : 'Livraison rapide, 24 à 48 h')
+    i.delivery === 'express' ? (en ? 'Fast delivery, 3 to 5 working days' : 'Livraison rapide, 3 à 5 jours ouvrés')
       : (en ? `Made to order, ${i.lead_min_days} to ${i.lead_max_days} days` : `Sur commande, ${i.lead_min_days} à ${i.lead_max_days} jours`)}</small></td>
 <td style="padding:8px 0;border-top:1px solid #e3dacb;text-align:right;vertical-align:top">${euros(i.price_cents * i.qty, lang)}</td></tr>`).join('');
   return `<table style="width:100%;border-collapse:collapse">${rows}

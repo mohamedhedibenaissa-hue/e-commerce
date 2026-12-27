@@ -2,11 +2,12 @@ import { html } from '../html.js';
 import { i18n, t, tr, link, euros, problem, count } from '../i18n.js';
 import { api, catalogue, forget, DEMO } from '../api/index.js';
 import { cart } from '../cart.js';
-import { selecting, selectionUrl } from '../selection.js';
+import { selecting, selectionUrl, countries } from '../selection.js';
 import { picture, delay } from './shop.js';
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const PHONE = String.raw`\+?[\d\s\(\)\.\-]{8,}`; // hors du gabarit html, qui retirerait les barres obliques
+const FR_ZIP = '(?!9[78])[0-9]{5}';
 const field = (key, attrs) => html`<label>${t(key)}<input name="${key}" id="f-${key}" aria-describedby="e-${key}" ${attrs}><small class="wrong" id="e-${key}"></small></label>`;
 const why = i => i.validity.valid ? '' : i.validity.valueMissing ? t(i.type === 'checkbox' ? 'acceptFirst' : 'required') : t({ email: 'badEmail', phone: 'badPhone', zip: 'badZip' }[i.name] || 'e_invalid');
 /** Erreurs écrites sous chaque champ, dans la langue du site : à la sortie du champ, puis à l'envoi. */
@@ -45,33 +46,43 @@ function wire(root, send) {
   return form;
 }
 
-const summary = c => html`<ul class="lines">${c.items.map(({ p, v, qty }) => html`<li><div class="pic">${picture(p)}</div><div><strong>${tr(p, 'name')}</strong><p>${t('size')} ${v.size}, × ${qty}</p><p class="when ${p.delivery}">${delay(p)}</p></div><span>${euros(p.price_cents * qty)}</span></li>`)}</ul>
+// Le délai de la livraison rapide n'est annoncé que pour la France.
+const summary = (c, country = 'FR') => html`<ul class="lines">${c.items.map(({ p, v, qty }) => html`<li><div class="pic">${picture(p)}</div><div><strong>${tr(p, 'name')}</strong><p>${t('size')} ${v.size}, × ${qty}</p><p class="when ${p.delivery}">${country !== 'FR' && p.delivery === 'express' ? t('express') : delay(p)}</p></div><span>${euros(p.price_cents * qty)}</span></li>`)}</ul>
 ${c.mixed && html`<p class="hint">${t('mixed')}</p>`}<p class="row"><span>${t('subtotal')}</span><span>${euros(c.subtotal)}</span></p><p class="row"><span>${t('shipping')}</span><span>${c.shipping ? euros(c.shipping) : t('free')}</span></p><p class="row total"><span>${t('total')}</span><strong>${euros(c.total)}</strong></p>`;
 
 export function form({ data, go }) {
   const picked = cart.read(data);
   const email = field('email', html`type="email" autocomplete="email" maxlength="200" required`), phone = field('phone', html`type="tel" autocomplete="tel" maxlength="30" pattern="${PHONE}" required`);
-  const where = html`<h2>${t('where')}</h2><p class="hint">${t('metro')}</p>
-${field('address', html`autocomplete="address-line1" maxlength="200" required`)}${field('address2', html`autocomplete="address-line2" maxlength="200"`)}
-<div class="two">${field('zip', html`autocomplete="postal-code" inputmode="numeric" pattern="(?!9[78])[0-9]{5}" maxlength="5" title="${t('metro')}" required`)}${field('city', html`autocomplete="address-level2" maxlength="100" required`)}</div>
-<label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>`;
+  const street = html`${field('address', html`autocomplete="address-line1" maxlength="200" required`)}${field('address2', html`autocomplete="address-line2" maxlength="200"`)}
+<div class="two">${field('zip', html`autocomplete="postal-code" inputmode="numeric" pattern="${FR_ZIP}" maxlength="5" title="${t('metro')}" required`)}${field('city', html`autocomplete="address-level2" maxlength="100" required`)}</div>`;
+  const note = html`<label>${t('note')}<textarea name="note" rows="3" maxlength="1000"></textarea></label>`;
   if (selecting(data.settings) && picked.items.length) return { title: t('pick'), body: html`<form class="checkout"><div class="fields"><h1>${t('pick')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
 <div class="two">${field('first', html`autocomplete="given-name" maxlength="60" required`)}${field('last', html`autocomplete="family-name" maxlength="60" required`)}</div>
 <div class="two">${email}${phone}</div>
-${where}</div>
+<h2>${t('pickWhere')}</h2><p class="hint">${t('pickZone')}</p>
+<label>${t('country')}<select name="country" autocomplete="country">${countries().map(([code, name]) => html`<option value="${code}">${name}</option>`)}</select></label>
+${street}${field('relay', html`maxlength="200"`)}${note}</div>
 <aside id="recap"><h2>${t('pickRecap')}</h2><div class="summary"></div><button class="btn wide">${t('pickSend')}</button><p class="hint">${t('pickPrivacy')} <a href="${link('/infos/donnees')}">${t('privacy')}</a></p></aside></form>`,
     mount(root) {
       const f = root.querySelector('form'), box = root.querySelector('.summary');
       let shown = picked, settings = data.settings;
       explainFields(f);
       const draw = async () => {
-        const now = await catalogue(), c = cart.read(now);
+        const now = await catalogue(), c = cart.read(now, f.country.value);
         if (!box.isConnected) return removeEventListener('cart', draw);
         if (!c.items.length) return go(link('/commande'), { replace: true });
-        shown = c; settings = now.settings; box.innerHTML = summary(c);
+        shown = c; settings = now.settings; box.innerHTML = summary(c, f.country.value);
         root.querySelector('.recap-link').textContent = t('recapLink', { n: count(c.count), p: euros(c.total) });
       };
-      addEventListener('cart', draw); draw();
+      // Hors de France, les codes postaux n'ont ni la même longueur ni toujours que des chiffres.
+      const adapt = () => {
+        const fr = f.country.value === 'FR';
+        f.zip.maxLength = fr ? 5 : 12; f.zip.inputMode = fr ? 'numeric' : 'text';
+        if (fr) { f.zip.pattern = FR_ZIP; f.zip.title = t('metro'); } else { f.zip.removeAttribute('pattern'); f.zip.removeAttribute('title'); }
+        if (f.zip.value) f.zip.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      f.country.addEventListener('change', () => { adapt(); draw(); });
+      addEventListener('cart', draw); adapt(); draw();
       // Rien n'est enregistré : les coordonnées ne vont que dans le message. Le panier reste, au cas où le message n'est pas envoyé.
       f.addEventListener('submit', e => {
         e.preventDefault();
@@ -85,7 +96,9 @@ ${where}</div>
   return { title: t('checkout'), body: html`<form class="checkout"><div class="fields"><h1>${t('checkout')}</h1><a class="recap-link" href="#recap"></a><h2>${t('you')}</h2>
 ${field('name', html`autocomplete="name" maxlength="120" required`)}
 <div class="two">${email}${phone}</div>
-${where}
+<h2>${t('where')}</h2><p class="hint">${t('metro')}</p>
+${street}
+${note}
 <h2>${t('payTitle')}</h2><p>${t(data.settings.whatsapp ? 'waNote' : 'payNote')}</p></div>
 <aside id="recap"><h2>${t('recap')}</h2><div class="summary"></div>${trap}
 <label class="check"><input type="checkbox" aria-describedby="e-accept" required><span>${t('accept')} <a href="${link('/infos/cgv')}" target="_blank">${t('terms')}</a><small class="wrong" id="e-accept"></small></span></label>
