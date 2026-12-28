@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { brands, releases } from '../src/marques.js';
+import { presentations } from '../src/presentations.js';
 import { drawing } from '../src/dessin.js';
 import { index, brand, model, day } from '../src/pages/marques.js';
 
@@ -41,4 +42,9 @@ test('sorties dans l’ordre, dates lisibles, nom du site sur le dessin', () => 
   assert.equal(day('2026-12-30'), '30 décembre 2026');
   assert.equal(day('2027-01'), 'janvier 2027');
   assert.match(String(drawing('court', all[0].ref.tones)), />Two<.*>two</);
+});
+test('chaque modèle a sa présentation, en français et en anglais', () => {
+  const keys = brands.flatMap(b => b.models.map(m => `${b.slug}/${m.slug}`));
+  assert.deepEqual(Object.keys(presentations).sort(), keys.sort());
+  for (const [k, [fr, en]] of Object.entries(presentations)) assert.ok(fr.length > 80 && en.length > 60 && fr !== en, k);
 });
