@@ -30,7 +30,6 @@ test('chaque marque et chaque modèle a sa page, sans panier', () => {
       const body = String(model({ arg: `${b.slug}/${m.slug}` }).body);
       for (const ref of m.refs) assert.ok(body.includes(ref.code), ref.code);
       assert.doesNotMatch(body, /<button|<form/);
-      assert.match(body, /affilié/);
     }
   }
   assert.equal(brand({ arg: 'inconnue' }), null);

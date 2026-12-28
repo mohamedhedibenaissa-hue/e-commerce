@@ -245,7 +245,6 @@ details > :last-child { padding-bottom: 1.3rem; }
 .sheet-ref dl > div:last-child { border-bottom: 1px solid var(--line); }
 .sheet-ref dt { color: var(--soft); }
 .sheet-ref dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.notice-line { padding-block: 2rem 4rem; max-width: 1240px; }
 
 /* Suivi de colis */
 .track { padding-block: clamp(2.5rem, 7vw, 6rem); background: var(--ecru); }
