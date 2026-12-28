@@ -63,7 +63,8 @@ ${h('Délais', 'Lead times')}<p><strong>${L('Livraison rapide :', 'Fast delivery
 <p>${L('Si un panier mélange les deux délais, tout part ensemble, quand les articles sur commande sont prêts.', 'If a cart mixes both lead times, everything ships together once the made-to-order items are ready.')}</p>
 ${contact && html`<p>${L('Une question ? Écrivez-nous sur', 'Any questions? Write to us on')} ${contact}.</p>`}`];
     pages.mentions = [t('notice'), html`${contact && html`<p>${L('Contact :', 'Contact:')} ${contact}</p>`}
-<p>${L('Hébergeur :', 'Host:')} Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>`];
+<p>${L('Hébergeur :', 'Host:')} Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}, cloudflare.com, +1 650 319 8930.</p>
+<p>${L('Les marques citées appartiennent à leurs propriétaires, sans lien avec Twotwo. Les prix et les dates des pages Marques ont été relevés sur leurs sites et peuvent avoir changé.', 'Brands mentioned belong to their owners and have no connection with Twotwo. Prices and dates on the Brands pages were taken from their websites and may have changed.')}</p>`];
     pages.donnees = [t('privacy'), html`<p>${L('Votre nom, votre e-mail, votre téléphone et votre adresse servent seulement à traiter votre demande. Le site ne les garde pas : ils partent dans votre message WhatsApp.', 'Your name, email, phone number and address are only used to handle your request. The site does not keep them: they go in your WhatsApp message.')}</p>
 ${contact && html`<p>${L('Pour les consulter, les corriger ou les faire effacer, écrivez-nous sur', 'To see, correct or erase them, write to us on')} ${contact}. ${L('Vous pouvez aussi vous adresser à la CNIL, cnil.fr.', 'You can also contact the CNIL, cnil.fr.')}</p>`}
 ${parcels}
