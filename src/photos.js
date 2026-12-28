@@ -11,5 +11,6 @@ export const photos = {
   'jordan/air-jordan-1-mid': { by: 'Pangalau', lic: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Air_Jordan_1_Mid_02.jpg' },
   'adidas/samba-og': { by: 'LeDroider', lic: 'CC0', licurl: 'https://creativecommons.org/publicdomain/zero/1.0/', page: 'https://commons.wikimedia.org/wiki/File:Adidas_Samba_OG.jpg' },
   'adidas/handball-spezial': { by: 'LeDroider', lic: 'CC0', licurl: 'https://creativecommons.org/publicdomain/zero/1.0/', page: 'https://commons.wikimedia.org/wiki/File:Adidas_Handball_Spezial.jpg' },
+  'adidas/campus-00s': { by: 'LeDroider', lic: 'CC0', licurl: 'https://creativecommons.org/publicdomain/zero/1.0/', page: 'https://commons.wikimedia.org/wiki/File:Adidas_Campus_00s.jpg' },
   'converse/chuck-taylor-all-star': { by: 'Paul Downey', lic: 'CC BY 2.0', licurl: 'https://creativecommons.org/licenses/by/2.0', page: 'https://commons.wikimedia.org/wiki/File:Converse_All_Stars.jpg' },
 };
