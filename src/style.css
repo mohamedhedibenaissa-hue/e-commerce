@@ -237,6 +237,11 @@ details > :last-child { padding-bottom: 1.3rem; }
 [data-page=marques] .band h1 { font-stretch: 75%; letter-spacing: -.04em; }
 .plain-cap { grid-template-columns: minmax(0, 1fr); }
 .plain-cap p { color: var(--soft); }
+[data-page=marques] .card .pic { aspect-ratio: 4/3; }
+.shot { margin: 0; }
+.shot { background: var(--ecru); }
+.shot img { display: block; width: min(100%, 104svh); height: auto; aspect-ratio: 4/3; margin-inline: auto; }
+.shot figcaption { background: #fff; padding: .7rem var(--gut); color: var(--soft); font-size: .9rem; }
 .ref { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; border-bottom: 2px solid #fff; }
 .ref .pic { aspect-ratio: 5/4; }
 .sheet-ref { display: grid; gap: 1.3rem; padding: 1.5rem var(--gut) 1.5rem clamp(1.5rem, 4vw, 4rem); max-width: 42rem; }

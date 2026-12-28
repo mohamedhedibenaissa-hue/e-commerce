@@ -62,6 +62,8 @@ const words = {
   models: ['{n} modèles', '{n} models'], oneModel: ['1 modèle', '1 model'], refs: ['{n} coloris', '{n} colourways'], oneRef: ['1 coloris', '1 colourway'],
   releases: ['Sorties récentes et à venir', 'Recent and upcoming releases'], otherModels: ['Autres modèles {n}', 'Other {n} models'],
   specs: ['Matières et confort\u00a0:', 'Materials and comfort:'], refCode: ['Référence', 'Reference'], colorway: ['Coloris', 'Colourway'], release: ['Sortie', 'Release'], officialPrice: ['Prix officiel', 'Official price'], brandSizes: ['Pointures', 'Sizes'], sizeRange: ['EU {a} à {b}', 'EU {a} to {b}'],
+  photoShows: ['Version visible : {n}.', 'Version shown: {n}.'],
+  photoBy: ['Photo :', 'Photo:'], photoNote: ['Image recadrée, nom ajouté. Le coloris peut différer.', 'Image cropped, name added. The colourway may differ.'],
   noDate: ['Non indiquée par {n}', 'Not given by {n}'], seeOfficial: ['Voir sur {s}', 'See on {s}'],
   priceThere: ['À voir sur {s}', 'See {s}'],
   lost: ['Page introuvable', 'Page not found'], lostText: ['Cette page n’existe pas ou n’est plus en ligne.', 'This page does not exist or is no longer online.'], home: ['Retour à l’accueil', 'Back to home'], retry: ['Réessayer', 'Try again'],

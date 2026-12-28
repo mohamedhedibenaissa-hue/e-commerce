@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { brands, releases } from '../src/marques.js';
 import { presentations } from '../src/presentations.js';
+import { existsSync } from 'node:fs';
+import { photos } from '../src/photos.js';
 import { drawing } from '../src/dessin.js';
 import { index, brand, model, day } from '../src/pages/marques.js';
 
@@ -46,4 +48,15 @@ test('chaque modèle a sa présentation, en français et en anglais', () => {
   const keys = brands.flatMap(b => b.models.map(m => `${b.slug}/${m.slug}`));
   assert.deepEqual(Object.keys(presentations).sort(), keys.sort());
   for (const [k, [fr, en]] of Object.entries(presentations)) assert.ok(fr.length > 80 && en.length > 60 && fr !== en, k);
+});
+
+test('chaque photo a son fichier, un modèle existant et son crédit sur la fiche', () => {
+  for (const [key, p] of Object.entries(photos)) {
+    const [b, m] = key.split('/');
+    assert.ok(brands.find(x => x.slug === b)?.models.some(x => x.slug === m), key);
+    assert.ok(existsSync(new URL(`../public/photos/${b}-${m}.webp`, import.meta.url)), key);
+    assert.match(p.lic, /^(CC0|CC BY(-SA)? \d\.\d)$/, key);
+    const body = String(model({ arg: key }).body);
+    assert.ok(body.includes(p.by) && body.includes(p.licurl) && body.includes(`/photos/${b}-${m}.webp`), key);
+  }
 });
