@@ -1,0 +1,73 @@
+name: Publier un site
+# Appelé par deploy.yml, une fois par site.
+on:
+  workflow_call:
+    inputs:
+      projet: { type: string, required: true }
+      supabase_ref: { type: string, required: true }
+      supabase_key: { type: string, required: true }
+      site_url: { type: string, required: true }
+      sans_base: { type: string, default: '' }
+permissions:
+  contents: read
+env:
+  SANS_BASE: ${{ inputs.sans_base }}
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ inputs.supabase_ref }}
+    steps:
+      - name: Vérifier la configuration
+        if: env.SANS_BASE == ''
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Réglage GitHub manquant : SUPABASE_ACCESS_TOKEN (voir README.md)"; exit 1; fi
+      - uses: actions/checkout@v4
+      - name: Base de données et Edge Functions
+        if: env.SANS_BASE == ''
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          SITE_URL: ${{ inputs.site_url }}
+        run: |
+          npx --yes supabase@3.8.0 link "$PROJECT_REF"
+          npx --yes supabase@3.8.0 db push --remote --yes
+          for name in RESEND_API_KEY TURNSTILE_SECRET_KEY EMAIL_FROM SITE_URL; do
+            if [ -n "${!name}" ]; then echo "$name=\"${!name}\"" >> "$RUNNER_TEMP/functions.env"; fi
+          done
+          if [ -f "$RUNNER_TEMP/functions.env" ]; then npx --yes supabase@3.8.0 secrets set --yes --env-file "$RUNNER_TEMP/functions.env"; fi
+          npx --yes supabase@3.8.0 functions deploy --yes --use-api
+      # Seul l'administrateur a un compte, créé depuis Supabase : personne ne peut s'inscrire par l'API publique.
+      - name: Inscriptions fermées
+        if: env.SANS_BASE == ''
+        run: |
+          curl -sS --fail-with-body -o /dev/null -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d '{"disable_signup": true}'
+
+  # Après la base : le site publié ne doit jamais attendre une colonne qui n'existe pas encore.
+  site:
+    needs: base
+    runs-on: ubuntu-latest
+    env:
+      PROJET: ${{ inputs.projet }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'd332e0f9d20b3ac0e2ae8fcbac407c5d' }}
+      VITE_SUPABASE_URL: https://${{ inputs.supabase_ref }}.supabase.co
+      VITE_SUPABASE_KEY: ${{ inputs.supabase_key }}
+      VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+    steps:
+      - name: Vérifier la configuration
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::Réglage GitHub manquant : CLOUDFLARE_API_TOKEN (voir README.md)"; exit 1; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: VITE_SANS_BASE="$SANS_BASE" npm run build
+      - name: Site
+        run: |
+          npx --yes wrangler@4.177.0 pages project create "$PROJET" --production-branch main || true
+          npx --yes wrangler@4.177.0 pages deploy dist --project-name "$PROJET" --branch main
