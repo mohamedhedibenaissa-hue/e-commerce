@@ -14,8 +14,6 @@
 
 **Logo.** Le mot Twotwo : « Two » large, « two » étroit, comme les deux allures. Les deux moitiés échangent leur largeur à l'ouverture du site et au survol. « 22 », en blanc et beige, sert d'icône et signe les dessins de produits.
 
-**Album des marques.** Les chaussures sont dessinées aux couleurs de chaque référence, avec « Twotwo » en grand derrière, jamais sur la chaussure : le site montre ces paires, il ne les fabrique pas. Aucun logo ni signe d'une marque dans le dessin.
-
 **Formes.** Les images et les bandeaux sont droits et se touchent. Ce qui se clique est arrondi.
 
 **Mouvement.** Une ouverture par visite, la photo qui se prolonge dans la fiche, et des réponses aux gestes. Rien ne bouge si l'appareil demande moins d'animations.

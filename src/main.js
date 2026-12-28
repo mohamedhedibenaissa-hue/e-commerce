@@ -7,7 +7,6 @@ import * as shop from './pages/shop.js';
 import * as checkout from './pages/checkout.js';
 import { legal } from './pages/legal.js';
 import { tracking } from './pages/tracking.js';
-import * as marques from './pages/marques.js';
 
 const app = document.getElementById('app');
 const logo = html`<span class="logo" role="img" aria-label="Twotwo"><b>Two</b><i>two</i></span>`;
@@ -16,7 +15,6 @@ let current = 0, frame = '';
 const routes = [
   [/^\/$/, shop.home], [/^\/boutique$/, shop.list], [/^\/article\/([a-z0-9-]+)$/, shop.product],
   [/^\/commande$/, checkout.form], [/^\/merci$/, checkout.thanks], [/^\/retractation$/, checkout.withdrawal], [/^\/infos\/([a-z]+)$/, legal], [/^\/suivi$/, tracking],
-  [/^\/marques$/, marques.index], [/^\/marques\/([a-z0-9-]+)$/, marques.brand], [/^\/marques\/([a-z0-9-]+\/[a-z0-9-]+)$/, marques.model],
 ];
 const lost = () => ({ title: t('lost'), body: html`<div class="wrap page empty"><h1>${t('lost')}</h1><p>${t('lostText')}</p><a class="btn" href="${link('/')}">${t('home')}</a></div>` });
 
@@ -26,7 +24,7 @@ function layout(data, path) {
   return html`<a class="skip" href="#main">${t('skip')}</a>
 ${DEMO && html`<p class="demo">${t('demo')} <a href="/admin">Admin</a></p>`}
 <header class="top"><a class="brand" href="${link('/')}">${logo}</a>
-<nav aria-label="${t('menu')}">${data.categories.map(c => html`<a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>`)}<a href="${link('/marques')}">${t('brands')}</a><a href="${link('/suivi')}">${t('trackMenu')}</a></nav>
+<nav aria-label="${t('menu')}">${data.categories.map(c => html`<a href="${link('/boutique')}?categorie=${c.slug}">${tr(c, 'name')}</a>`)}<a href="${link('/suivi')}">${t('trackMenu')}</a></nav>
 <div class="tools"><a href="${swap}" lang="${other}" hreflang="${other}" aria-label="${other === 'en' ? 'English' : 'Français'}"><span class="long">${other === 'en' ? 'English' : 'Français'}</span><span class="short">${other.toUpperCase()}</span></a><button class="cart-btn" data-cart>${t('cart')} <b id="cart-count"></b></button></div></header>
 <main id="main" tabindex="-1"></main>
 <footer><div class="wrap"><p class="big">${t('footer')}</p>
