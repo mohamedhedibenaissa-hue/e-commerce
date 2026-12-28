@@ -232,7 +232,8 @@ details > :last-child { padding-bottom: 1.3rem; }
 
 /* Marques */
 .dessin text { font-family: "Mona Sans", system-ui, sans-serif; }
-.band .lead { max-width: 40ch; font-size: 1.15rem; }
+.specs { padding: 0 var(--gut) clamp(1.25rem, 2.5vw, 2rem); max-width: 90ch; }
+.band .lead { max-width: 46ch; font-size: 1.15rem; }
 [data-page=marques] .band h1 { font-stretch: 75%; letter-spacing: -.04em; }
 .plain-cap { grid-template-columns: minmax(0, 1fr); }
 .plain-cap p { color: var(--soft); }

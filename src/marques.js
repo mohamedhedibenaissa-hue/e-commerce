@@ -3,6 +3,7 @@
 // Une référence : r(code, coloris officiel, prix public en centimes, page officielle, couleurs du dessin, { name, out, sizes }).
 //   couleurs du dessin : 'dessus renforts accent semelle dessous', en hexadécimal, proches du coloris officiel.
 //   prix : null si la marque ne l'affiche pas là où on l'a lu, la fiche renvoie alors vers son site.
+//   La présentation de chaque modèle est dans src/presentations.js.
 //   out : date de sortie annoncée par la marque, '2026-12-30' ou '2027-01'. Ne rien mettre si la marque ne la donne pas.
 //   sizes : première et dernière pointures EU affichées par la marque.
 // Silhouettes : court, slim, runner, racer, mid (voir src/dessin.js).

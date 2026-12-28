@@ -1,6 +1,7 @@
 import { html } from '../html.js';
 import { i18n, t, tr, link, euros } from '../i18n.js';
 import { brands, findBrand, releases } from '../marques.js';
+import { presentations } from '../presentations.js';
 import { drawing } from '../dessin.js';
 
 const at = (b, m) => link(`/marques/${b.slug}${m ? `/${m.slug}` : ''}`);
@@ -30,7 +31,8 @@ export function model({ arg }) {
   if (!m) return null;
   const others = b.models.filter(x => x !== m).slice(0, 4);
   const row = (label, value) => value && html`<div><dt>${t(label)}</dt><dd>${value}</dd></div>`;
-  return { title: `${b.name} ${m.name}`, body: html`<section class="band"><div><p><a href="${at(b)}">${b.name}</a></p><h1>${m.name}</h1></div><p class="lead">${tr(m, 'info')}</p></section>
+  return { title: `${b.name} ${m.name}`, body: html`<section class="band"><div><p><a href="${at(b)}">${b.name}</a></p><h1>${m.name}</h1></div><p class="lead">${presentations[`${slug}/${name}`][i18n.lang === 'en' ? 1 : 0]}</p></section>
+<p class="specs"><strong>${t('specs')}</strong> ${tr(m, 'info')}</p>
 ${m.refs.map((ref, i) => html`<article class="ref"><div class="pic${i ? '' : ' morph'}">${drawing(m.shape, ref.tones)}</div>
 <div class="sheet-ref"><h2>${ref.name || m.name}</h2><dl>${row('refCode', ref.code)}${row('colorway', ref.color.split('/').join(' / '))}${row('release', ref.out ? day(ref.out) : t('noDate', { n: b.name }))}${row('officialPrice', ref.price_cents ? euros(ref.price_cents) : t('priceThere', { s: b.site }))}${row('brandSizes', ref.sizes && t('sizeRange', { a: number(ref.sizes[0]), b: number(ref.sizes[1]) }))}</dl>
 <p><a href="${ref.url}" target="_blank" rel="noopener">${t('seeOfficial', { s: b.site })}</a></p></div></article>`)}
