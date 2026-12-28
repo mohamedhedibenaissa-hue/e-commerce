@@ -230,27 +230,6 @@ details > :last-child { padding-bottom: 1.3rem; }
 .doors .express { background: var(--noir); color: #fff; font-stretch: 120%; }
 .doors .on_order { background: var(--beige); font-stretch: 78%; }
 
-/* Marques */
-.dessin text { font-family: "Mona Sans", system-ui, sans-serif; }
-.specs { padding: 0 var(--gut) clamp(1.25rem, 2.5vw, 2rem); max-width: 90ch; }
-.band .lead { max-width: 46ch; font-size: 1.15rem; }
-[data-page=marques] .band h1 { font-stretch: 75%; letter-spacing: -.04em; }
-.plain-cap { grid-template-columns: minmax(0, 1fr); }
-.plain-cap p { color: var(--soft); }
-[data-page=marques] .card .pic { aspect-ratio: 4/3; }
-.shot { margin: 0; }
-.shot { background: var(--ecru); }
-.shot img { display: block; width: min(100%, 104svh); height: auto; aspect-ratio: 4/3; margin-inline: auto; }
-.shot figcaption { background: #fff; padding: .7rem var(--gut); color: var(--soft); font-size: .9rem; }
-.ref { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; border-bottom: 2px solid #fff; }
-.ref .pic { aspect-ratio: 5/4; }
-.sheet-ref { display: grid; gap: 1.3rem; padding: 1.5rem var(--gut) 1.5rem clamp(1.5rem, 4vw, 4rem); max-width: 42rem; }
-.sheet-ref dl { margin: 0; }
-.sheet-ref dl > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; padding-block: .75rem; border-top: 1px solid var(--line); }
-.sheet-ref dl > div:last-child { border-bottom: 1px solid var(--line); }
-.sheet-ref dt { color: var(--soft); }
-.sheet-ref dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-
 /* Suivi de colis */
 .track { padding-block: clamp(2.5rem, 7vw, 6rem); background: var(--ecru); }
 .track .wrap > * + * { margin-top: 1.2rem; }
@@ -421,9 +400,6 @@ footer nav a { padding-block: .4rem; }
   .say p { margin-top: 1rem; font-size: 1.05rem; }
   .four .pic { flex: none; aspect-ratio: 1; }
   .grid { grid-template-columns: 1fr 1fr; }
-  .ref { grid-template-columns: minmax(0, 1fr); }
-  .ref .pic { aspect-ratio: 1; }
-  .sheet-ref { padding: 1.4rem var(--gut) 2.5rem; }
   .cap { grid-template-columns: minmax(0, 1fr); padding: .7rem .85rem 1.2rem; }
   .cap .has, .cap strong { text-align: left; }
   .cap .has { font-size: .9rem; }

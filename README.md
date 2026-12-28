@@ -66,9 +66,6 @@ Sans SIRET, `/admin` > Réglages n'affiche que la livraison et WhatsApp. Ouvre `
 ## Suivi de colis
 `/suivi` affiche le suivi de 17TRACK (gratuit, sans clé) dans un cadre, pour les transporteurs du monde entier. Si le cadre reste vide, un lien ouvre le même suivi sur leur site.
 
-## Marques et modèles
-`/marques` présente des modèles réels, sans rien vendre : une page par marque, une page par modèle, avec référence, coloris, prix officiel, date de sortie et lien vers le site de la marque. Tout est dans `src/marques.js`, dont l'en-tête explique comment ajouter une marque ou un modèle. Relève les informations sur le site officiel seulement. Les visuels sont dessinés par `src/dessin.js` : pas de photo ni de logo de marque sans autorisation.
-
 ## Tests
 
     npm test
