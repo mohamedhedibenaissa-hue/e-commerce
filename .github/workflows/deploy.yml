@@ -7,10 +7,6 @@ permissions:
 concurrency:
   group: deploy-${{ github.ref }}
 
-# 'oui' : le site est publié sans base de données, avec le catalogue de src/articles.js. Vide : publication complète avec Supabase.
-env:
-  SANS_BASE: ''
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,62 +18,29 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Deux sites identiques, chacun avec sa base, son admin et son adresse : une panne de l'un ne bloque pas l'autre.
   # Identifiants, pas des clés secrètes (la clé publishable est de toute façon visible dans le site). Les vraies clés restent dans les secrets.
-  base:
+  # sans_base: 'oui' publie le site sans base de données, avec le catalogue de src/articles.js.
+  twotwo:
     needs: test
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'foytpgxbpdtlfjitgwsx' }}
-    steps:
-      - name: Vérifier la configuration
-        if: env.SANS_BASE == ''
-        run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Réglage GitHub manquant : SUPABASE_ACCESS_TOKEN (voir README.md)"; exit 1; fi
-      - uses: actions/checkout@v4
-      - name: Base de données et Edge Functions
-        if: env.SANS_BASE == ''
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
-          SITE_URL: ${{ vars.SITE_URL || 'https://twotwo-27w.pages.dev' }}
-        run: |
-          npx --yes supabase@3.8.0 link "$PROJECT_REF"
-          npx --yes supabase@3.8.0 db push --remote --yes
-          for name in RESEND_API_KEY TURNSTILE_SECRET_KEY EMAIL_FROM SITE_URL; do
-            if [ -n "${!name}" ]; then echo "$name=\"${!name}\"" >> "$RUNNER_TEMP/functions.env"; fi
-          done
-          if [ -f "$RUNNER_TEMP/functions.env" ]; then npx --yes supabase@3.8.0 secrets set --yes --env-file "$RUNNER_TEMP/functions.env"; fi
-          npx --yes supabase@3.8.0 functions deploy --yes --use-api
-      # Seul l'administrateur a un compte, créé depuis Supabase : personne ne peut s'inscrire par l'API publique.
-      - name: Inscriptions fermées
-        if: env.SANS_BASE == ''
-        run: |
-          curl -sS --fail-with-body -o /dev/null -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
-            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d '{"disable_signup": true}'
+    uses: ./.github/workflows/publier.yml
+    secrets: inherit
+    with:
+      sans_base: ''
+      projet: twotwo
+      supabase_ref: ${{ vars.SUPABASE_PROJECT_REF || 'foytpgxbpdtlfjitgwsx' }}
+      supabase_key: ${{ vars.SUPABASE_KEY || 'sb_publishable_z-LtcJr_f6ewE9XKEpP2nw_ilYzfzYY' }}
+      site_url: ${{ vars.SITE_URL || 'https://twotwo-27w.pages.dev' }}
 
-  # Après la base : le site publié ne doit jamais attendre une colonne qui n'existe pas encore.
-  site:
-    needs: base
-    runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'd332e0f9d20b3ac0e2ae8fcbac407c5d' }}
-      VITE_SUPABASE_URL: https://${{ vars.SUPABASE_PROJECT_REF || 'foytpgxbpdtlfjitgwsx' }}.supabase.co
-      VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY || 'sb_publishable_z-LtcJr_f6ewE9XKEpP2nw_ilYzfzYY' }}
-      VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
-    steps:
-      - name: Vérifier la configuration
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::Réglage GitHub manquant : CLOUDFLARE_API_TOKEN (voir README.md)"; exit 1; fi
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: VITE_SANS_BASE="$SANS_BASE" npm run build
-      - name: Site
-        run: |
-          npx --yes wrangler@4.177.0 pages project create twotwo --production-branch main || true
-          npx --yes wrangler@4.177.0 pages deploy dist --project-name twotwo --branch main
+  deuxieme:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/publier.yml
+    secrets: inherit
+    with:
+      sans_base: ''
+      projet: twotwo-2
+      supabase_ref: dqgpfgvjciqimdbtghoy
+      supabase_key: sb_publishable_VyCRcAxVprJwAYYiU38AqQ_X7sMtADk
+      site_url: https://twotwo-2.pages.dev

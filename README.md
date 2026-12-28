@@ -13,7 +13,17 @@ Sans configuration, le site démarre en démonstration : articles inventés, auc
 
 À faire une fois. Ensuite, chaque modification de la branche `main` est testée puis publiée automatiquement.
 
-`SANS_BASE` est vide dans `.github/workflows/deploy.yml` : la publication est complète, avec Supabase et l'admin. En secours, la valeur `oui` publie le site seul, avec les articles de `src/articles.js`, sans admin ni commandes.
+`sans_base` est vide, pour chaque site, dans `.github/workflows/deploy.yml` : la publication est complète, avec Supabase et l'admin. En secours, la valeur `oui` publie le site seul, avec les articles de `src/articles.js`, sans admin ni commandes.
+
+### Les deux sites
+Le même code publie deux sites indépendants, décrits dans `deploy.yml`. Articles, réglages, commandes et admin sont séparés ; une modification du code s'applique aux deux.
+
+| Site | Projet Cloudflare Pages | Projet Supabase |
+| --- | --- | --- |
+| Premier | `twotwo` | `foytpgxbpdtlfjitgwsx` |
+| Deuxième | `twotwo-2` | `dqgpfgvjciqimdbtghoy` |
+
+Les variables `SUPABASE_PROJECT_REF`, `SUPABASE_KEY` et `SITE_URL` ne concernent que le premier. L'accès admin (étape 4) est à créer dans chaque projet Supabase.
 
 ### 1. Supabase
 1. Crée un projet, région **Europe (Paris ou Francfort)**.
