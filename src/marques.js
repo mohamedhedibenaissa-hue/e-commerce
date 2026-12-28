@@ -2,6 +2,7 @@
 // Ajouter une marque : { slug, name, site (domaine officiel), models: [...] }. Ajouter un modèle : m(slug, nom, silhouette, matières fr, matières en, [références]).
 // Une référence : r(code, coloris officiel, prix public en centimes, page officielle, couleurs du dessin, { name, out, sizes }).
 //   couleurs du dessin : 'dessus renforts accent semelle dessous', en hexadécimal, proches du coloris officiel.
+//   prix : null si la marque ne l'affiche pas là où on l'a lu, la fiche renvoie alors vers son site.
 //   out : date de sortie annoncée par la marque, '2026-12-30' ou '2027-01'. Ne rien mettre si la marque ne la donne pas.
 //   sizes : première et dernière pointures EU affichées par la marque.
 // Silhouettes : court, slim, runner, racer, mid (voir src/dessin.js).
@@ -11,9 +12,46 @@ const nike = path => `https://www.nike.com/fr/${path}`;
 const adidas = path => `https://www.adidas.fr/${path}.html`;
 const ecco = path => `https://fr.ecco.com/produit/${path}`;
 const asics = path => `https://www.asics.com/fr/fr-fr/${path}.html`;
+const salomon = path => `https://www.salomon.com/${path}`;
+const armour = (path, color) => `https://www.underarmour.fr/fr-fr/p/${path}.html?dwvar_${path.split('/')[1]}_color=${color}`;
 const puma = path => `https://eu.puma.com/fr/fr/pd/${path}`;
 
 export const brands = [
+  { slug: 'salomon', name: 'Salomon', site: 'salomon.com', models: [
+    m('xt-6', 'XT-6', 'runner', 'Amorti en EVA, pellicule en TPU et mesh, maintien sensiFIT et laçage quickLACE. Drop de 10 mm, 365 g.', 'EVA cushioning, TPU film and mesh, sensiFIT support and quickLACE lacing. 10 mm drop, 365 g.', [
+      r('L41086600', 'Black / Black / Phantom', 18000, salomon('fr-fr/product/xt-6-lg4239/L41086600'), '1a1a1a 2c2c2e 4a4a4d 1a1a1a 2a2a2c', { sizes: [36, 48] }),
+      r('L41252900', 'White / White / Lunar Rock', 18000, salomon('fr-fr/product/xt-6-lg4239/L41252900'), 'fbfaf6 efede6 cfcbc0 fbfaf6 dcd8cd', { sizes: [36, 48] }),
+      r('L45472800', 'Pearl Blue / Grisaille / Vanilla Ice', 18000, salomon('fr-fr/product/xt-6-lg4239/L45472800'), 'a9b9c9 565b62 efe7d3 efe7d3 565b62', { sizes: [36, 48] }),
+      r('L49211300', 'Vanilla Ice / Black / Silver Cloud', 18000, salomon('fr-fr/product/xt-6-lg4239/L49211300'), 'efe7d3 1f1f1f c3c5c8 f3eddd 1f1f1f', { sizes: [36, 48] })]),
+    m('xt-4-og', 'XT-4 OG', 'runner', 'Synthétique et textile, semelle intermédiaire en EVA double densité, semelle extérieure en caoutchouc. Drop de 10 mm.', 'Synthetic and textile, dual-density EVA midsole, rubber outsole. 10 mm drop.', [
+      r('L47133000', 'Blanc', null, salomon('fr-ch/product/xt-4-og-li3335/L47133000'), 'f8f7f3 e5e3dc c9c7c0 fbfaf6 d6d3ca'),
+      r('L45473600', 'Gris', null, salomon('fr-fr/product/xt-4-og-li3335/L45473600'), '9a9c9f 6f7174 d5d6d8 e4e3df 55575a')]),
+    m('xt-whisper', 'XT-WHISPER', 'racer', 'Basket de la gamme Sportstyle.', 'Sneaker from the Sportstyle range.', [
+      r('L47762000', 'Noir', null, salomon('en-us/product/xt-whisper-li8028/L47762000'), '1b1b1b 303032 6a6c70 1b1b1b 303032')]),
+  ] },
+  { slug: 'asics', name: 'ASICS', site: 'asics.com', models: [
+    m('gel-kayano-14', 'GEL-KAYANO 14', 'runner', 'Look running de la fin des années 2000, semelle inspirée de l’original de 2008, technologie GEL.', 'Late-2000s running look, sole inspired by the 2008 original, GEL technology.', [
+      r('1203A537-103', 'Cream/Sweet Pink', 17000, asics('gel-kayano-14/p/1203A537-103'), 'f2ead9 d5d3cf f0a9b8 f8f4ea d9b0b6', { sizes: [35.5, 49] }),
+      r('1203A537-002', 'Black/Cream', 17000, asics('gel-kayano-14/p/1203A537-002'), '1f1f1f 3a3a3a efe6d2 efe6d2 1f1f1f', { sizes: [35.5, 49] })]),
+    m('gt-2160', 'GT-2160', 'runner', 'Hommage à la gamme GT-2000 du début des années 2010. Semelle intermédiaire segmentée, capsules GEL.', 'A tribute to the GT-2000 range of the early 2010s. Segmented midsole, GEL capsules.', [
+      r('1203A275-110', 'White/Pure Silver', 13000, asics('gt-2160/p/1203A275-110'), 'f7f6f2 c9ccd0 a9adb2 fbfaf6 b9bdc2', { sizes: [35.5, 49] })]),
+    m('gel-cumulus-16', 'GEL-CUMULUS 16', 'runner', 'Superpositions en cuir synthétique sur mesh ajouré, deux capsules GEL, technologies FLUIDRIDE et FLYTEFOAM.', 'Synthetic leather overlays on open mesh, two GEL capsules, FLUIDRIDE and FLYTEFOAM technologies.', [
+      r('1203B071-100', 'White/Cream', 16000, asics('gel-cumulus-16/p/1203B071-100'), 'faf8f2 ece3cf dccfae f8f4ea e3d8bf', { sizes: [35.5, 49] })]),
+    m('gel-nyc', 'GEL-NYC', 'runner', 'Basket de la gamme SportStyle.', 'Sneaker from the SportStyle range.', [
+      r('1201A789-020', 'Graphite Grey/Black', 15000, asics('gel-nyc/p/1201A789-020'), '6d6f73 4a4c50 1c1c1c d6d4cd 1c1c1c', { sizes: [36, 49] })]),
+  ] },
+  { slug: 'under-armour', name: 'Under Armour', site: 'underarmour.fr', models: [
+    m('ua-echo', 'UA Echo', 'runner', 'Empeigne transparente multicouche en mesh, amorti HOVR, lacets à serrage rapide, talon convertible SlipSpeed.', 'Translucent multi-layer mesh upper, HOVR cushioning, quick-tighten laces, convertible SlipSpeed heel.', [
+      r('6006061-101', 'White / Black', 15000, armour('ua_echo/6006061', 101), 'f6f5f1 1f1f1f 8d8f92 fbfaf6 1f1f1f')]),
+    m('ua-sola', 'UA Sola', 'runner', 'Renforts imprimés en 3D, films réfléchissants, cage de talon en TPU, amorti en EVA, semelle en caoutchouc.', '3D-printed overlays, reflective films, TPU heel cage, EVA cushioning, rubber sole.', [
+      r('6005284-100', 'White / Metallic Silver / Galaxy Black', 11000, armour('ua_sola/6005284', 100), 'f7f6f2 bfc3c8 23252b f7f6f2 23252b')]),
+    m('ua-apparition-tech', 'UA Apparition Tech', 'runner', 'Mesh respirant et détails en cuir, amorti HOVR, détails réfléchissants, semelle extérieure en caoutchouc.', 'Breathable mesh with leather details, HOVR cushioning, reflective details, rubber outsole.', [
+      r('6005280-016', 'Anthracite / Winter White / Anthem Red', 14000, armour('ua_apparition_tech/6005280', '016'), '3a3c40 55585d c8323a efece3 3a3c40')]),
+    m('ua-arc-96', 'UA Arc 96', 'runner', 'Mesh multicouche et cuir pleine fleur, languette asymétrique, amorti HOVR double densité, semelle en caoutchouc.', 'Multi-layer mesh and full-grain leather, asymmetric tongue, dual-density HOVR cushioning, rubber sole.', [
+      r('6006060-100', 'White / Black / Distant Gray', 14000, armour('ua_arc_96/6006060', 100), 'f7f6f2 d5d7d9 1f1f1f f7f6f2 1f1f1f')]),
+    m('ua-phantom-x', 'UA Phantom X', 'racer', 'Maille technique respirante, TPU au milieu du pied, mousse souple et réactive, semelle en caoutchouc.', 'Breathable technical knit, midfoot TPU, soft responsive foam, rubber sole.', [
+      r('6007183-100', 'White / Black', 14000, armour('ua_phantom-x/6007183', 100), 'f7f6f2 d9d9d6 1f1f1f f7f6f2 1f1f1f')]),
+  ] },
   { slug: 'nike', name: 'Nike', site: 'nike.com', models: [
     m('air-max-90', 'Air Max 90', 'runner', 'Semelle intermédiaire en mousse, unité Max Air au talon, semelle extérieure en caoutchouc à motif gaufré, col rembourré.', 'Foam midsole, Max Air unit in the heel, waffle-pattern rubber outsole, padded collar.', [
       r('IX7797-276', 'Neutral Olive/Dark Russet/Phantom/Noir', 15999, nike('t/chaussure-nike-air-max-90-pour-homme-rVb7jBCk/IX7797-276'), '8b8a6b 5a3a2c 1a1a1a e6e0d0 1a1a1a', { sizes: [36, 49.5] }),
@@ -21,6 +59,13 @@ export const brands = [
     m('air-max-plus', 'Air Max Plus', 'runner', 'Mesh et cuir synthétique, unités Max Air, semelle intermédiaire en mousse, semelle extérieure en caoutchouc.', 'Mesh and synthetic leather, Max Air units, foam midsole, rubber outsole.', [
       r('DD4004-001', 'Noir/Noir/Limelight', 19999, nike('t/chaussures-nike-air-max-plus-pour-homme-Nr4g5r/DD4004-001'), '161616 303030 b7e23b 161616 2b2b2b', { sizes: [38.5, 49.5] }),
       r('DM0032-045', 'Dark Smoke Grey/Noir/Cool Grey/Chrome Yellow', 18999, nike('t/chaussure-nike-air-max-plus-pour-homme-XrRCF9wm/DM0032-045'), '55575a 1c1c1c f2c400 9a9c9f 1c1c1c', { sizes: [35.5, 49.5] })]),
+    m('air-max-95', 'Air Max 95', 'runner', 'Tissu et cuir synthétique, semelle intermédiaire en mousse, semelle extérieure en caoutchouc.', 'Fabric and synthetic leather, foam midsole, rubber outsole.', [
+      r('IX7924-001', 'Noir/Blanc/Wolf Grey/Anthracite', 18999, nike('t/chaussure-nike-air-max-95-big-bubble-pour-homme-NxbkQW2z/IX7924-001'), '2a2b2d 8f9296 ffffff 1c1c1c 3a3b3d', { name: 'Air Max 95 Big Bubble', sizes: [35.5, 49.5] }),
+      r('IQ7128-003', 'Light Bone/Anthracite/Dark Loden/Safety Orange', 18999, nike('t/chaussure-nike-air-max-95-big-bubble-pour-homme-8YzYbXll/IQ7128-003'), 'd9d4c5 5b5f4c ff7a1a 35373a 35373a', { name: 'Air Max 95 Big Bubble', sizes: [38.5, 49.5] })]),
+    m('shox-tl', 'Shox TL', 'racer', 'Mesh respirant, cage en TPU, colonnes Shox sur toute la longueur, semelle extérieure en caoutchouc.', 'Breathable mesh, TPU cage, full-length Shox columns, rubber outsole.', [
+      r('AV3595-100', 'Blanc/Metallic Silver/Max Orange/Blanc', 16999, nike('t/chaussure-nike-shox-tl-pour-homme-DVH2Jiy4/AV3595-100'), 'f8f7f3 c3c6ca ff7a1a f8f7f3 b4b8bd', { sizes: [35.5, 49.5] })]),
+    m('zoom-vomero-5', 'Zoom Vomero 5', 'runner', 'Mesh et renforts fonctionnels, mousse Cushlon avec amorti Zoom Air, semelle en caoutchouc.', 'Mesh with functional overlays, Cushlon foam with Zoom Air cushioning, rubber sole.', [
+      r('BV1358-003', 'Noir/Noir', 15999, nike('t/chaussure-nike-zoom-vomero-5-pour-homme-P8qLK4y8'), '191919 2d2d2d 4b4b4d 191919 2d2d2d', { sizes: [35.5, 51.5] })]),
     m('p-6000', 'P-6000', 'runner', 'Modèle rétro inspiré des Pegasus 25 et Pegasus 2006. Tissu respirant avec renforts en cuir, semelle en mousse et caoutchouc.', 'Retro model inspired by the Pegasus 25 and Pegasus 2006. Breathable fabric with leather overlays, foam and rubber sole.', [
       r('IX7787-069', 'Iron Grey/Light Army/Metallic Silver/Sail', 12999, nike('t/chaussure-nike-p-6000-pour-homme-WORGt7iS/IX7787-069'), '6c6f72 b9bcbf 8a8b68 efe9da 55585a', { sizes: [35.5, 49.5] }),
       r('IQ0356-002', 'Noir/Smoke Grey/Anthracite/Noir', 11999, nike('t/chaussure-nike-p-6000-pour-homme-FM2YMCAE/IQ0356-002'), '1b1b1b 3b3b3d 7b7d80 1b1b1b 2f2f31', { sizes: [36, 49.5] }),
@@ -65,13 +110,6 @@ export const brands = [
   { slug: 'new-balance', name: 'New Balance', site: 'newbalance.fr', models: [
     m('1906r', '1906R', 'runner', 'Mesh et superpositions synthétiques, semelle intermédiaire ACTEVA LITE, amorti ABZORB au talon, 338,8 g.', 'Mesh with synthetic overlays, ACTEVA LITE midsole, ABZORB heel cushioning, 338.8 g.', [
       r('U19063FT', 'Pink Chalk/Silver Metallic', 16000, 'https://www.newbalance.fr/fr/pd/1906r/U1906RV1_LI-FTW-843152.html', 'edd3d2 c3c6ca d9a9ab f6f3ee a9adb1', { sizes: [36, 50] })]),
-  ] },
-  { slug: 'asics', name: 'ASICS', site: 'asics.com', models: [
-    m('gel-kayano-14', 'GEL-KAYANO 14', 'runner', 'Look running de la fin des années 2000, semelle inspirée de l’original de 2008, technologie GEL.', 'Late-2000s running look, sole inspired by the 2008 original, GEL technology.', [
-      r('1203A537-103', 'Cream/Sweet Pink', 17000, asics('gel-kayano-14/p/1203A537-103'), 'f2ead9 d5d3cf f0a9b8 f8f4ea d9b0b6', { sizes: [35.5, 49] }),
-      r('1203A537-002', 'Black/Cream', 17000, asics('gel-kayano-14/p/1203A537-002'), '1f1f1f 3a3a3a efe6d2 efe6d2 1f1f1f', { sizes: [35.5, 49] })]),
-    m('gel-nyc', 'GEL-NYC', 'runner', 'Basket de la gamme SportStyle.', 'Sneaker from the SportStyle range.', [
-      r('1201A789-020', 'Graphite Grey/Black', 15000, asics('gel-nyc/p/1201A789-020'), '6d6f73 4a4c50 1c1c1c d6d4cd 1c1c1c', { sizes: [36, 49] })]),
   ] },
   { slug: 'puma', name: 'PUMA', site: 'puma.com', models: [
     m('speedcat-og', 'Speedcat OG', 'slim', 'Cuir, bande latérale en daim, semelle fine en caoutchouc.', 'Leather, suede side strip, thin rubber sole.', [

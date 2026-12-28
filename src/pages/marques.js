@@ -32,7 +32,7 @@ export function model({ arg }) {
   const row = (label, value) => value && html`<div><dt>${t(label)}</dt><dd>${value}</dd></div>`;
   return { title: `${b.name} ${m.name}`, body: html`<section class="band"><div><p><a href="${at(b)}">${b.name}</a></p><h1>${m.name}</h1></div><p class="lead">${tr(m, 'info')}</p></section>
 ${m.refs.map((ref, i) => html`<article class="ref"><div class="pic${i ? '' : ' morph'}">${drawing(m.shape, ref.tones)}</div>
-<div class="sheet-ref"><h2>${ref.name || m.name}</h2><dl>${row('refCode', ref.code)}${row('colorway', ref.color.split('/').join(' / '))}${row('release', ref.out ? day(ref.out) : t('noDate', { n: b.name }))}${row('officialPrice', euros(ref.price_cents))}${row('brandSizes', ref.sizes && t('sizeRange', { a: number(ref.sizes[0]), b: number(ref.sizes[1]) }))}</dl>
+<div class="sheet-ref"><h2>${ref.name || m.name}</h2><dl>${row('refCode', ref.code)}${row('colorway', ref.color.split('/').join(' / '))}${row('release', ref.out ? day(ref.out) : t('noDate', { n: b.name }))}${row('officialPrice', ref.price_cents ? euros(ref.price_cents) : t('priceThere', { s: b.site }))}${row('brandSizes', ref.sizes && t('sizeRange', { a: number(ref.sizes[0]), b: number(ref.sizes[1]) }))}</dl>
 <p><a href="${ref.url}" target="_blank" rel="noopener">${t('seeOfficial', { s: b.site })}</a></p></div></article>`)}
 <p class="wrap hint notice-line">${t('drawn')} ${t('notSold', { n: b.name })} ${t('priceSeen')}</p>
 ${others.length > 0 && html`<section class="more"><h2>${t('otherModels', { n: b.name })}</h2>${grid(others.map(x => card(b, x, x.refs[0])))}</section>`}` };

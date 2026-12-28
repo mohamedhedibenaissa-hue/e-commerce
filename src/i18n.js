@@ -63,6 +63,7 @@ const words = {
   releases: ['Sorties récentes et à venir', 'Recent and upcoming releases'], otherModels: ['Autres modèles {n}', 'Other {n} models'],
   refCode: ['Référence', 'Reference'], colorway: ['Coloris', 'Colourway'], release: ['Sortie', 'Release'], officialPrice: ['Prix officiel', 'Official price'], brandSizes: ['Pointures', 'Sizes'], sizeRange: ['EU {a} à {b}', 'EU {a} to {b}'],
   noDate: ['Non indiquée par {n}', 'Not given by {n}'], seeOfficial: ['Voir sur {s}', 'See on {s}'],
+  priceThere: ['À voir sur {s}', 'See {s}'],
   drawn: ['Dessins réalisés par Twotwo, proches des couleurs officielles : ce ne sont pas des photos des paires.', 'Drawings made by Twotwo, close to the official colours: they are not photos of the shoes.'],
   notSold: ['Twotwo n’est pas affilié à {n} et ne vend pas ces modèles.', 'Twotwo is not affiliated with {n} and does not sell these models.'], notSoldAll: ['Twotwo n’est pas affilié à ces marques et ne vend pas ces modèles.', 'Twotwo is not affiliated with these brands and does not sell these models.'],
   priceSeen: ['Informations relevées sur le site de la marque d’octobre à décembre 2026, elles peuvent avoir changé.', 'Information taken from the brand’s website between October and December 2026; it may have changed.'],

@@ -10,7 +10,7 @@ test('chaque référence est complète et renvoie vers le site officiel de sa ma
     const { protocol, hostname } = new URL(ref.url);
     assert.ok(protocol === 'https:' && (hostname === b.site || hostname.endsWith(`.${b.site}`)), ref.url);
     assert.ok(ref.code && ref.color && m.info_fr && m.info_en, ref.code);
-    assert.ok(Number.isInteger(ref.price_cents) && ref.price_cents > 1000, ref.code);
+    assert.ok(ref.price_cents === null || Number.isInteger(ref.price_cents) && ref.price_cents > 1000, ref.code);
     assert.ok(ref.tones.length === 5 && ref.tones.every(c => /^#[0-9a-f]{6}$/.test(c)), ref.code);
     if (ref.out) assert.match(ref.out, /^\d{4}-\d\d(-\d\d)?$/);
     if (ref.sizes) assert.ok(ref.sizes[0] < ref.sizes[1], ref.code);
