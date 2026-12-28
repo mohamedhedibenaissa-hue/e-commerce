@@ -4,6 +4,8 @@ import { api } from '../api/index.js';
 import { cart } from '../cart.js';
 import { selecting, showcase, lead } from '../selection.js';
 import { illustration } from '../illustration.js';
+import { brands } from '../marques.js';
+import { drawing } from '../dessin.js';
 
 const returns = settings => !showcase(settings) && html`<p class="final">${t('returns')}</p>`;
 const PER_PAGE = 24, WAYS = ['express', 'on_order'];
@@ -26,7 +28,8 @@ export function home({ data: { products, categories, settings } }) {
   return { title: '', tone: first, body: html`<section class="allure"><fieldset class="switch"><legend>${t('pace')}</legend>${WAYS.map(d => html`<label><input type="radio" name="allure" value="${d}"${d === first ? html` checked` : ''}><span>${t(d)}</span></label>`)}</fieldset>
 ${mode('express', 'expressTitle', selecting(settings) ? 'inStock' : 'expressText')}${mode('on_order', 'orderTitle', 'orderText')}</section>
 <nav class="cats" aria-label="${t('categories')}">${categories.map((c, i) => html`<a href="${link('/boutique')}?categorie=${c.slug}"><h2>${tr(c, 'name')}</h2><span>${count(products.filter(p => p.category_id === c.id).length)}</span>
-<div class="pic">${picture(products.find(p => p.category_id === c.id) || { images: [], id: i, category: c.slug })}</div></a>`)}</nav>
+<div class="pic">${picture(products.find(p => p.category_id === c.id) || { images: [], id: i, category: c.slug })}</div></a>`)}<a href="${link('/marques')}"><h2>${t('brands')}</h2><span>${t('models', { n: brands.reduce((n, b) => n + b.models.length, 0) })}</span>
+<div class="pic">${drawing(brands[0].models[0].shape, brands[0].models[0].refs[0].tones)}</div></a></nav>
 ${(settings.shop_open || selecting(settings)) && html`<section class="wrap how"><h2>${t('how')}</h2><ol>${(selecting(settings) ? ['pick1', 'pick2', 'pick3'] : ['how1', 'how2', 'how3']).map(k => html`<li><h3>${t(k)}</h3><p>${t(k === 'how2' && settings.whatsapp ? 'waHow' : `${k}Text`)}</p></li>`)}</ol>${!showcase(settings) && html`<p><a href="${link('/infos/livraison')}">${t('returns')}</a></p>`}</section>`}`,
     mount: root => root.querySelector('.switch').addEventListener('change', e => {
       document.body.dataset.tone = e.target.value;
