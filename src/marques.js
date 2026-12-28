@@ -99,9 +99,9 @@ export const brands = [
   ] },
   { slug: 'adidas', name: 'adidas', site: 'adidas.fr', models: [
     m('samba-og', 'Samba OG', 'slim', 'Silhouette basse issue du football en salle, semelle extérieure en caoutchouc.', 'Low silhouette from indoor football, rubber outsole.', [
-      r('B75806', 'Blanc', 12000, adidas('chaussure-samba-og/B75806'), 'fbfaf6 d9d5cc 1a1a1a b98a56 a87a48'),
-      r('B75807', 'Noir', 12000, adidas('chaussure-samba-og/B75807'), '191919 2b2b2b fbfaf6 b98a56 a87a48'),
-      r('LB6311', 'Marron', 13000, adidas('chaussure-samba-og/LB6311'), '6b4a35 543827 efe6d6 c09a6c a87a48')]),
+      r('B75806', 'Cloud White/Core Black/Clear Granite', 12000, adidas('chaussure-samba-og/B75806'), 'fbfaf6 d9d5cc 1a1a1a b98a56 a87a48'),
+      r('B75807', 'Core Black/Cloud White/Gum5', 12000, adidas('chaussure-samba-og/B75807'), '191919 2b2b2b fbfaf6 b98a56 a87a48'),
+      r('LB6311', 'Aurora Coffee/Aurora Coffee/Gum', 13000, adidas('chaussure-samba-og/LB6311'), '6b4a35 543827 4a3021 b98a56 a87a48')]),
     m('handball-spezial', 'Handball Spezial', 'slim', 'Tige en suède, amorti à l’avant-pied, soutien de la voûte plantaire.', 'Suede upper, forefoot cushioning, arch support.', [
       r('M18209', 'Core Black/Core White/Core Black', 10000, adidas('chaussure-handball-spezial/M18209'), '222224 333336 fbfaf6 b98a56 a87a48')]),
     m('campus-00s', 'Campus 00s', 'court', 'Tige en cuir doublée de tissu éponge, semelle intermédiaire blanc cassé.', 'Leather upper with terry lining, off-white midsole.', [
